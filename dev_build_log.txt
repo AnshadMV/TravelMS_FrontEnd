@@ -1,0 +1,61 @@
+[33m❯[39m Building...
+[32m✔[39m Building...
+[35mBrowser bundles[39m     
+[1mInitial chunk files[22m [2m | [22m[1mNames[22m              [2m | [22m [1mRaw size[22m
+[32mchunk-4AQRD2DE.js[39m   [2m | [22m[2m-[22m                  [2m | [22m  [36m1.09 MB[39m[2m | [22m
+[32mchunk-NX7D6A4O.js[39m   [2m | [22m[2m-[22m                  [2m | [22m[36m257.49 kB[39m[2m | [22m
+[32mstyles.css[39m          [2m | [22m[2mstyles[22m             [2m | [22m [36m45.28 kB[39m[2m | [22m
+[32mmain.js[39m             [2m | [22m[2mmain[22m               [2m | [22m [36m23.97 kB[39m[2m | [22m
+[32mchunk-ZHH3WYCD.js[39m   [2m | [22m[2m-[22m                  [2m | [22m  [36m2.60 kB[39m[2m | [22m
+[32mchunk-YRR2UGOH.js[39m   [2m | [22m[2m-[22m                  [2m | [22m  [36m1.40 kB[39m[2m | [22m
+
+[1m [22m                   [2m | [22m[1mInitial total[22m      [2m | [22m  [1m1.42 MB[22m
+
+[1mLazy chunk files[22m    [2m | [22m[1mNames[22m              [2m | [22m [1mRaw size[22m
+[32mchunk-6FRNJTO4.js[39m   [2m | [22m[2m-[22m                  [2m | [22m[36m152.71 kB[39m[2m | [22m
+[32mchunk-URWC37L4.js[39m   [2m | [22m[2msubscriptions[22m      [2m | [22m [36m33.21 kB[39m[2m | [22m
+[32mchunk-Y3ZN2OW2.js[39m   [2m | [22m[2mrole-permissions[22m   [2m | [22m [36m23.50 kB[39m[2m | [22m
+[32mchunk-FAGCHEGO.js[39m   [2m | [22m[2maudit-logs[22m         [2m | [22m [36m22.50 kB[39m[2m | [22m
+[32mchunk-XZHBBPZV.js[39m   [2m | [22m[2mtenants[22m            [2m | [22m [36m22.48 kB[39m[2m | [22m
+[32mchunk-JKNRJLJ3.js[39m   [2m | [22m[2mplatform-users[22m     [2m | [22m [36m17.64 kB[39m[2m | [22m
+[32mchunk-HPICDZUI.js[39m   [2m | [22m[2mpermissions[22m        [2m | [22m [36m16.30 kB[39m[2m | [22m
+[32mchunk-MNOV3GEL.js[39m   [2m | [22m[2mdefault-permissions[22m[2m | [22m [36m12.01 kB[39m[2m | [22m
+[32mchunk-RAOX5WWM.js[39m   [2m | [22m[2mlogin[22m              [2m | [22m [36m10.99 kB[39m[2m | [22m
+[32mchunk-ATJ7XVVE.js[39m   [2m | [22m[2mdashboard[22m          [2m | [22m [36m10.61 kB[39m[2m | [22m
+[32mchunk-THRPBNT5.js[39m   [2m | [22m[2m-[22m                  [2m | [22m  [36m3.54 kB[39m[2m | [22m
+[32mchunk-RGWQO7MF.js[39m   [2m | [22m[2m-[22m                  [2m | [22m  [36m1.27 kB[39m[2m | [22m
+
+
+[35mServer bundles[39m      
+[1mInitial chunk files[22m [2m | [22m[1mNames[22m              [2m | [22m [1mRaw size[22m
+[32mserver.mjs[39m          [2m | [22m[2mserver[22m             [2m | [22m  [36m1.95 MB[39m[2m | [22m
+[32mchunk-LO7CRBEJ.mjs[39m  [2m | [22m[2m-[22m                  [2m | [22m  [36m1.11 MB[39m[2m | [22m
+[32mmain.server.mjs[39m     [2m | [22m[2mmain.server[22m        [2m | [22m[36m912.55 kB[39m[2m | [22m
+[32mpolyfills.server.mjs[39m[2m | [22m[2mpolyfills.server[22m   [2m | [22m[36m428.37 kB[39m[2m | [22m
+[32mchunk-LIADESVZ.mjs[39m  [2m | [22m[2m-[22m                  [2m | [22m[36m257.79 kB[39m[2m | [22m
+[32mchunk-FJZYZ6CP.mjs[39m  [2m | [22m[2m-[22m                  [2m | [22m  [36m2.84 kB[39m[2m | [22m
+[32mchunk-XPY47EPD.mjs[39m  [2m | [22m[2m-[22m                  [2m | [22m  [36m2.63 kB[39m[2m | [22m
+[32mchunk-T2KOBY73.mjs[39m  [2m | [22m[2m-[22m                  [2m | [22m  [36m2.01 kB[39m[2m | [22m
+[32mchunk-YYIAVI3D.mjs[39m  [2m | [22m[2m-[22m                  [2m | [22m  [36m1.44 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m    [2m | [22m[1mNames[22m              [2m | [22m [1mRaw size[22m
+[32mchunk-7ENGWJNN.mjs[39m  [2m | [22m[2m-[22m                  [2m | [22m[36m152.78 kB[39m[2m | [22m
+[32mchunk-WGL44MGO.mjs[39m  [2m | [22m[2mxhr2[22m               [2m | [22m [36m40.13 kB[39m[2m | [22m
+[32mchunk-5QAFQH3E.mjs[39m  [2m | [22m[2mxhr2[22m               [2m | [22m [36m40.04 kB[39m[2m | [22m
+[32mchunk-DVAA67P2.mjs[39m  [2m | [22m[2msubscriptions[22m      [2m | [22m [36m33.28 kB[39m[2m | [22m
+[32mchunk-EAM5L7DO.mjs[39m  [2m | [22m[2mrole-permissions[22m   [2m | [22m [36m23.57 kB[39m[2m | [22m
+[32mchunk-3AL54ZU3.mjs[39m  [2m | [22m[2maudit-logs[22m         [2m | [22m [36m22.57 kB[39m[2m | [22m
+[32mchunk-6R5JISBE.mjs[39m  [2m | [22m[2mtenants[22m            [2m | [22m [36m22.55 kB[39m[2m | [22m
+[32mchunk-6I7W72XO.mjs[39m  [2m | [22m[2mplatform-users[22m     [2m | [22m [36m17.71 kB[39m[2m | [22m
+[32mchunk-AERYUTX2.mjs[39m  [2m | [22m[2mpermissions[22m        [2m | [22m [36m16.37 kB[39m[2m | [22m
+[32mchunk-QEWUI3TR.mjs[39m  [2m | [22m[2mdefault-permissions[22m[2m | [22m [36m12.08 kB[39m[2m | [22m
+[32mchunk-QFCKVAAS.mjs[39m  [2m | [22m[2mlogin[22m              [2m | [22m [36m11.06 kB[39m[2m | [22m
+[32mchunk-YHAP674L.mjs[39m  [2m | [22m[2mdashboard[22m          [2m | [22m [36m10.67 kB[39m[2m | [22m
+[32mchunk-RQ7EBN7E.mjs[39m  [2m | [22m[2m-[22m                  [2m | [22m  [36m3.58 kB[39m[2m | [22m
+[32mchunk-IPJV2NFC.mjs[39m  [2m | [22m[2m-[22m                  [2m | [22m  [36m1.30 kB[39m[2m | [22m
+
+[35mPrerendered 0 static routes.[39m
+Application bundle generation complete. [7.261 seconds] - 2026-03-20T13:33:47.606Z
+
+Output location: C:\Works\Project_DotNet\TravelMS_FrontEnd\dist\travelms-frontend
+

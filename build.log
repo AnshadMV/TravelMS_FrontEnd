@@ -1,0 +1,528 @@
+[35mPrerendered 0 static routes.[39m
+Application bundle generation failed. [2.902 seconds] - 2026-03-20T11:25:13.730Z
+
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mNG8113: StatusBadge is not used within the template of Tenants[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/tenants/tenants.ts:11:28:
+[37m      11 │     imports: [CommonModule, [32mStatusBadge[37m, FormsModule],
+         ╵                             [32m~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2307: Cannot find module '../../../core/services/api.service' or its corresponding type declarations.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/audit-logs/audit-logs.ts:3:27:
+[37m      3 │ import { ApiService } from [32m'../../../core/services/api.service'[37m;
+        ╵                            [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2571: Object is of type 'unknown'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/audit-logs/audit-logs.ts:164:8:
+[37m      164 │         [32mthis.api[37m.get<any[]>('/api/platform/audit/global').subscri...
+          ╵         [32m~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS7006: Parameter 'res' implicitly has an 'any' type.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/audit-logs/audit-logs.ts:165:19:
+[37m      165 │             next: ([32mres[37m) => {
+          ╵                    [32m~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2571: Object is of type 'unknown'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/audit-logs/audit-logs.ts:175:8:
+[37m      175 │         [32mthis.api[37m.get<any[]>('/api/platform/audit/logins').subscri...
+          ╵         [32m~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS7006: Parameter 'res' implicitly has an 'any' type.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/audit-logs/audit-logs.ts:176:19:
+[37m      176 │             next: ([32mres[37m) => {
+          ╵                    [32m~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2307: Cannot find module '../../../core/services/api.service' or its corresponding type declarations.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/dashboard/dashboard.ts:3:27:
+[37m      3 │ import { ApiService } from [32m'../../../core/services/api.service'[37m;
+        ╵                            [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2571: Object is of type 'unknown'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/dashboard/dashboard.ts:80:21:
+[37m      80 │             tenants: [32mthis.api[37m.get<any[]>('/api/platform/tenants/ge...
+         ╵                      [32m~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2571: Object is of type 'unknown'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/dashboard/dashboard.ts:81:19:
+[37m      81 │             users: [32mthis.api[37m.get<any[]>('/api/platform/users/getAll'),
+         ╵                    [32m~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2571: Object is of type 'unknown'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/dashboard/dashboard.ts:82:19:
+[37m      82 │             plans: [32mthis.api[37m.get<any[]>('/api/platform/plans/getAll')
+         ╵                    [32m~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2307: Cannot find module '../../../core/services/api.service' or its corresponding type declarations.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/default-permissions/default-permissions.ts:3:27:
+[37m      3 │ import { ApiService } from [32m'../../../core/services/api.service'[37m;
+        ╵                            [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2571: Object is of type 'unknown'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/default-permissions/default-permissions.ts:78:8:
+[37m      78 │         [32mthis.api[37m.get<any[]>('/api/platform/default-permissions/get...
+         ╵         [32m~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS7006: Parameter 'res' implicitly has an 'any' type.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/default-permissions/default-permissions.ts:79:19:
+[37m      79 │             next: ([32mres[37m) => {
+         ╵                    [32m~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2571: Object is of type 'unknown'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/default-permissions/default-permissions.ts:96:12:
+[37m      96 │             [32mthis.api[37m.delete('/api/platform/default-permissions/rem...
+         ╵             [32m~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2307: Cannot find module '../../../core/services/api.service' or its corresponding type declarations.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/permissions/permissions.ts:3:27:
+[37m      3 │ import { ApiService } from [32m'../../../core/services/api.service'[37m;
+        ╵                            [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2571: Object is of type 'unknown'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/permissions/permissions.ts:104:8:
+[37m      104 │         [32mthis.api[37m.get<any[]>('/api/platform/permissions/getAll').s...
+          ╵         [32m~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS7006: Parameter 'res' implicitly has an 'any' type.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/permissions/permissions.ts:105:19:
+[37m      105 │             next: ([32mres[37m) => {
+          ╵                    [32m~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2571: Object is of type 'unknown'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/permissions/permissions.ts:117:8:
+[37m      117 │         [32mthis.api[37m.put(`/api/platform/permissions/${perm.id}/toggle...
+          ╵         [32m~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2571: Object is of type 'unknown'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/permissions/permissions.ts:128:6:
+[37m      128 │       [32mthis.api[37m.delete(`/api/platform/permissions/${id}/delete`).s...
+          ╵       [32m~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2307: Cannot find module '../../../core/services/api.service' or its corresponding type declarations.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/platform-users/platform-users.ts:3:27:
+[37m      3 │ import { ApiService } from [32m'../../../core/services/api.service'[37m;
+        ╵                            [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2872: This kind of expression is always truthy.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/platform-users/platform-users.ts:83:132:
+[37m      83 │ ...in:</span> {{u.lastLoginDate | date:[32m'shortDate' || 'Never'[37m}}</div>
+         ╵                                        [32m~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2571: Object is of type 'unknown'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/platform-users/platform-users.ts:113:8:
+[37m      113 │         [32mthis.api[37m.get<any[]>('/api/platform/users/getAll').subscri...
+          ╵         [32m~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS7006: Parameter 'res' implicitly has an 'any' type.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/platform-users/platform-users.ts:114:19:
+[37m      114 │             next: ([32mres[37m) => {
+          ╵                    [32m~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2571: Object is of type 'unknown'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/platform-users/platform-users.ts:126:8:
+[37m      126 │         [32mthis.api[37m.put(`/api/platform/users/${user.id}/toggle-activ...
+          ╵         [32m~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2571: Object is of type 'unknown'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/platform-users/platform-users.ts:137:6:
+[37m      137 │       [32mthis.api[37m.delete(`/api/platform/users/${id}/delete`).subscri...
+          ╵       [32m~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2307: Cannot find module '../../../core/services/api.service' or its corresponding type declarations.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/role-permissions/role-permissions.ts:4:27:
+[37m      4 │ import { ApiService } from [32m'../../../core/services/api.service'[37m;
+        ╵                            [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2571: Object is of type 'unknown'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/role-permissions/role-permissions.ts:144:8:
+[37m      144 │         [32mthis.api[37m.get<any[]>(`/api/platform/tenants/${this.tenantI...
+          ╵         [32m~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS7006: Parameter 'res' implicitly has an 'any' type.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/role-permissions/role-permissions.ts:145:13:
+[37m      145 │       next: ([32mres[37m) => {
+          ╵              [32m~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2571: Object is of type 'unknown'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/role-permissions/role-permissions.ts:163:4:
+[37m      163 │     [32mthis.api[37m.get<any[]>(`/api/platform/tenants/${this.tenantId}/r...
+          ╵     [32m~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS7006: Parameter 'res' implicitly has an 'any' type.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/role-permissions/role-permissions.ts:164:13:
+[37m      164 │       next: ([32mres[37m) => {
+          ╵              [32m~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2571: Object is of type 'unknown'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/role-permissions/role-permissions.ts:177:4:
+[37m      177 │     [32mthis.api[37m.get<any[]>('/api/platform/permissions/getAll').subsc...
+          ╵     [32m~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS7006: Parameter 'res' implicitly has an 'any' type.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/role-permissions/role-permissions.ts:178:13:
+[37m      178 │       next: ([32mres[37m) => {
+          ╵              [32m~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2307: Cannot find module '../../../core/services/api.service' or its corresponding type declarations.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/subscriptions/subscriptions.ts:3:27:
+[37m      3 │ import { ApiService } from [32m'../../../core/services/api.service'[37m;
+        ╵                            [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mNG1010: template must be a string
+  Value could not be determined statically.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/subscriptions/subscriptions.ts:11:14:
+[37m      11 │     template: [32m`[37m
+         ╵               [32m^[0m
+
+  A string value could not be determined statically.
+
+    src/app/features/subscriptions/subscriptions.ts:71:48:
+[37m      71 │ ...          <div class="text-slate-300">${[32m{p.priceMonthly}[37m}/mo</div>
+         ╵                                            [32m~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS18004: No value exists in scope for the shorthand property 'p'. Either declare one or provide an initializer.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/subscriptions/subscriptions.ts:71:49:
+[37m      71 │ ...          <div class="text-slate-300">${{[32mp[37m.priceMonthly}}/mo</div>
+         ╵                                             [32m^[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS1005: ',' expected.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/subscriptions/subscriptions.ts:71:50:
+[37m      71 │ ...          <div class="text-slate-300">${{p[32m.[37mpriceMonthly}}/mo</div>
+         ╵                                              [32m^[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS18004: No value exists in scope for the shorthand property 'p'. Either declare one or provide an initializer.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/subscriptions/subscriptions.ts:72:57:
+[37m      72 │ ...   <div class="text-xs text-slate-500">${{[32mp[37m.priceYearly}}/yr</div>
+         ╵                                              [32m^[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS1005: ',' expected.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/subscriptions/subscriptions.ts:72:58:
+[37m      72 │ ...   <div class="text-xs text-slate-500">${{p[32m.[37mpriceYearly}}/yr</div>
+         ╵                                               [32m^[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2571: Object is of type 'unknown'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/subscriptions/subscriptions.ts:195:8:
+[37m      195 │         [32mthis.api[37m.get<any[]>('/api/platform/plans/getAll').subscri...
+          ╵         [32m~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS7006: Parameter 'res' implicitly has an 'any' type.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/subscriptions/subscriptions.ts:196:19:
+[37m      196 │             next: ([32mres[37m) => {
+          ╵                    [32m~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS7006: Parameter 'err' implicitly has an 'any' type.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/subscriptions/subscriptions.ts:200:20:
+[37m      200 │             error: ([32merr[37m) => {
+          ╵                     [32m~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2571: Object is of type 'unknown'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/subscriptions/subscriptions.ts:209:8:
+[37m      209 │         [32mthis.api[37m.get<any[]>('/api/platform/tenants/getBySubscript...
+          ╵         [32m~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS7006: Parameter 'res' implicitly has an 'any' type.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/subscriptions/subscriptions.ts:210:19:
+[37m      210 │             next: ([32mres[37m) => {
+          ╵                    [32m~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS7006: Parameter 's' implicitly has an 'any' type.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/subscriptions/subscriptions.ts:212:50:
+[37m      212 │                 const data = (res.data || []).map([32ms[37m => {
+          ╵                                                   [32m^[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS7006: Parameter 'err' implicitly has an 'any' type.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/subscriptions/subscriptions.ts:228:20:
+[37m      228 │             error: ([32merr[37m) => {
+          ╵                     [32m~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2571: Object is of type 'unknown'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/subscriptions/subscriptions.ts:248:8:
+[37m      248 │         [32mthis.api[37m.put(`/api/platform/plans/${plan.id}/toggle-statu...
+          ╵         [32m~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2571: Object is of type 'unknown'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/subscriptions/subscriptions.ts:259:6:
+[37m      259 │       [32mthis.api[37m.delete(`/api/platform/plans/${id}/delete`).subscri...
+          ╵       [32m~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2571: Object is of type 'unknown'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/subscriptions/subscriptions.ts:268:6:
+[37m      268 │       [32mthis.api[37m.put(`/api/platform/tenants/${tenantId}/subscriptio...
+          ╵       [32m~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2307: Cannot find module '../../../core/services/api.service' or its corresponding type declarations.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/tenants/tenants.ts:3:27:
+[37m      3 │ import { ApiService } from [32m'../../../core/services/api.service'[37m;
+        ╵                            [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2571: Object is of type 'unknown'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/tenants/tenants.ts:123:8:
+[37m      123 │         [32mthis.api[37m.get<any[]>('/api/platform/tenants/getAll').subsc...
+          ╵         [32m~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS7006: Parameter 'res' implicitly has an 'any' type.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/tenants/tenants.ts:124:19:
+[37m      124 │             next: ([32mres[37m) => {
+          ╵                    [32m~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS7006: Parameter 'err' implicitly has an 'any' type.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/tenants/tenants.ts:128:20:
+[37m      128 │             error: ([32merr[37m) => {
+          ╵                     [32m~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2571: Object is of type 'unknown'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/tenants/tenants.ts:136:8:
+[37m      136 │         [32mthis.api[37m.put(`/api/platform/tenants/${tenant.id}/toggle-a...
+          ╵         [32m~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS7006: Parameter 'err' implicitly has an 'any' type.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/tenants/tenants.ts:141:14:
+[37m      141 │       error: ([32merr[37m) => this.toast.error('Error', err.error?.messag...
+          ╵               [32m~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2571: Object is of type 'unknown'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/tenants/tenants.ts:146:4:
+[37m      146 │     [32mthis.api[37m.put(`/api/platform/tenants/${id}/status`, { statusId...
+          ╵     [32m~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS7006: Parameter 'err' implicitly has an 'any' type.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/tenants/tenants.ts:151:14:
+[37m      151 │       error: ([32merr[37m) => this.toast.error('Error', err.error?.message)
+          ╵               [32m~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2571: Object is of type 'unknown'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/tenants/tenants.ts:157:6:
+[37m      157 │       [32mthis.api[37m.delete(`/api/platform/tenants/${id}/delete`).subsc...
+          ╵       [32m~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS7006: Parameter 'err' implicitly has an 'any' type.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/tenants/tenants.ts:162:16:
+[37m      162 │         error: ([32merr[37m) => this.toast.error('Error', err.error?.mess...
+          ╵                 [32m~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCould not resolve "../../../core/services/api.service"[0m
+
+    src/app/features/audit-logs/audit-logs.ts:3:27:
+[37m      3 │ import { ApiService } from [32m'../../../core/services/api.service'[37m;
+        ╵                            [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCould not resolve "../../../core/services/api.service"[0m
+
+    src/app/features/dashboard/dashboard.ts:3:27:
+[37m      3 │ import { ApiService } from [32m'../../../core/services/api.service'[37m;
+        ╵                            [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCould not resolve "../../../core/services/api.service"[0m
+
+    src/app/features/default-permissions/default-permissions.ts:3:27:
+[37m      3 │ import { ApiService } from [32m'../../../core/services/api.service'[37m;
+        ╵                            [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCould not resolve "../../../core/services/api.service"[0m
+
+    src/app/features/permissions/permissions.ts:3:27:
+[37m      3 │ import { ApiService } from [32m'../../../core/services/api.service'[37m;
+        ╵                            [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCould not resolve "../../../core/services/api.service"[0m
+
+    src/app/features/platform-users/platform-users.ts:3:27:
+[37m      3 │ import { ApiService } from [32m'../../../core/services/api.service'[37m;
+        ╵                            [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCould not resolve "../../../core/services/api.service"[0m
+
+    src/app/features/role-permissions/role-permissions.ts:4:27:
+[37m      4 │ import { ApiService } from [32m'../../../core/services/api.service'[37m;
+        ╵                            [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mExpected identifier but found ":"[0m
+
+    src/app/features/subscriptions/subscriptions.ts:70:53:
+[37m      70 │ ...    <div class="text-slate-300">${{ p, [32m:[37m .priceMonthly }}/mo</div>
+         ╵                                           [32m^[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCould not resolve "../../../core/services/api.service"[0m
+
+    src/app/features/tenants/tenants.ts:3:27:
+[37m      3 │ import { ApiService } from [32m'../../../core/services/api.service'[37m;
+        ╵                            [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCould not resolve "../../../core/services/api.service"[0m
+
+    src/app/features/audit-logs/audit-logs.ts:3:27:
+[37m      3 │ import { ApiService } from [32m'../../../core/services/api.service'[37m;
+        ╵                            [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCould not resolve "../../../core/services/api.service"[0m
+
+    src/app/features/dashboard/dashboard.ts:3:27:
+[37m      3 │ import { ApiService } from [32m'../../../core/services/api.service'[37m;
+        ╵                            [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCould not resolve "../../../core/services/api.service"[0m
+
+    src/app/features/default-permissions/default-permissions.ts:3:27:
+[37m      3 │ import { ApiService } from [32m'../../../core/services/api.service'[37m;
+        ╵                            [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCould not resolve "../../../core/services/api.service"[0m
+
+    src/app/features/permissions/permissions.ts:3:27:
+[37m      3 │ import { ApiService } from [32m'../../../core/services/api.service'[37m;
+        ╵                            [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCould not resolve "../../../core/services/api.service"[0m
+
+    src/app/features/platform-users/platform-users.ts:3:27:
+[37m      3 │ import { ApiService } from [32m'../../../core/services/api.service'[37m;
+        ╵                            [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCould not resolve "../../../core/services/api.service"[0m
+
+    src/app/features/role-permissions/role-permissions.ts:4:27:
+[37m      4 │ import { ApiService } from [32m'../../../core/services/api.service'[37m;
+        ╵                            [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mExpected identifier but found ":"[0m
+
+    src/app/features/subscriptions/subscriptions.ts:70:53:
+[37m      70 │ ...    <div class="text-slate-300">${{ p, [32m:[37m .priceMonthly }}/mo</div>
+         ╵                                           [32m^[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCould not resolve "../../../core/services/api.service"[0m
+
+    src/app/features/tenants/tenants.ts:3:27:
+[37m      3 │ import { ApiService } from [32m'../../../core/services/api.service'[37m;
+        ╵                            [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
