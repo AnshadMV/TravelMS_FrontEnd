@@ -4,11 +4,13 @@ import { ApiService } from '../../core/services/api.service';
 import { StatusBadge } from '../../shared/components/common/status-badge';
 import { ToastService } from '../../shared/services/toast.service';
 import { FormsModule, ReactiveFormsModule, FormBuilder, Validators, FormGroup } from '@angular/forms';
+import { ConfirmDialog } from '../../shared/components/common/confirm-dialog';
+import { TenantVerificationDialog } from '../../shared/components/common/tenant-verification-dialog';
 
 @Component({
   selector: 'app-tenants',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, ConfirmDialog, TenantVerificationDialog],
   template: `
     <div class="space-y-6">
       <div class="flex items-center justify-between">
@@ -93,7 +95,7 @@ import { FormsModule, ReactiveFormsModule, FormBuilder, Validators, FormGroup } 
                 <td class="px-6 py-4 text-right">
                   <div class="flex justify-end gap-2">
                     <button (click)="openViewModal(t)" class="w-8 h-8 rounded-lg bg-navy-800 text-blue-400 hover:bg-blue-500 text-sm material-symbols-rounded hover:text-white transition-all shadow hover:shadow-blue-500/20" title="View Detail">visibility</button>
-                    <button class="w-8 h-8 rounded-lg bg-navy-800 text-purple-400 hover:bg-purple-500 text-sm material-symbols-rounded hover:text-white transition-all shadow" title="Assign Subscription" >card_membership</button>
+                    <button (click)="openVerificationDialog(t)" class="w-8 h-8 rounded-lg bg-navy-800 text-purple-400 hover:bg-purple-500 text-sm material-symbols-rounded hover:text-white transition-all shadow" [title]="t.isVerified ? 'View Verification' : 'Verify Tenant'">verified_user</button>
                     <button class="w-8 h-8 rounded-lg bg-navy-800 text-teal-400 hover:bg-teal-500 text-sm material-symbols-rounded hover:text-white transition-all shadow hover:shadow-teal-500/20" title="View Roles">shield_person</button>
                     <button (click)="deleteTenant(t.id)" class="w-8 h-8 rounded-lg bg-navy-800 text-red-400 hover:bg-red-500 text-sm material-symbols-rounded hover:text-white transition-all shadow hover:shadow-red-500/20" title="Delete">delete</button>
                   </div>
@@ -170,25 +172,8 @@ import { FormsModule, ReactiveFormsModule, FormBuilder, Validators, FormGroup } 
               </div>
               <ng-template #noVerif><div class="bg-gray-50 text-gray-500 text-sm p-4 rounded-xl border border-gray-200 text-center">Tenant is unverified.</div></ng-template>
 
-              <!-- Verification Actions -->
-              <div class="mt-4 p-5 border border-gray-200 rounded-xl bg-white shadow-sm flex flex-col gap-4" *ngIf="!selectedTenant().isVerified">
-                <div class="flex items-center gap-4">
-                  <button (click)="sendVerificationOtp(selectedTenant().id)" [disabled]="isSendingOtp()" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg text-sm font-medium transition-all shadow-sm flex items-center gap-2">
-                    <span class="material-symbols-rounded text-lg" [class.animate-spin]="isSendingOtp()">{{ isSendingOtp() ? 'sync' : 'send' }}</span>
-                    {{ isSendingOtp() ? 'Sending...' : 'Send Verification OTP' }}
-                  </button>
-                  <span class="text-xs text-gray-500 max-w-xs">Sends a One-Time Password to the tenant's admin email address.</span>
-                </div>
-                <div class="border-t border-gray-100 pt-4 flex flex-col gap-2">
-                  <label class="text-sm font-semibold text-gray-700">Manual Verification</label>
-                  <div class="flex items-center gap-3">
-                    <input type="text" [ngModel]="verificationOtp()" (ngModelChange)="verificationOtp.set($event)" placeholder="Enter OTP received in email" class="px-4 py-2.5 border border-gray-300 rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500 w-64">
-                    <button (click)="verifyTenantOtp()" [disabled]="isVerifyingOtp() || !verificationOtp()" class="bg-green-600 hover:bg-green-700 text-white px-5 py-2.5 rounded-lg text-sm font-medium transition-all shadow-sm flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
-                      <span class="material-symbols-rounded text-lg" [class.animate-spin]="isVerifyingOtp()">{{ isVerifyingOtp() ? 'sync' : 'check_circle' }}</span>
-                      {{ isVerifyingOtp() ? 'Verifying...' : 'Verify Tenant' }}
-                    </button>
-                  </div>
-                </div>
+              <div class="mt-4 rounded-xl border border-purple-100 bg-purple-50 p-4 text-sm text-purple-700" *ngIf="!selectedTenant().isVerified">
+                Platform verification now runs through the reusable verification popup from the action button in the tenant list.
               </div>
             </div>
 
@@ -307,6 +292,25 @@ import { FormsModule, ReactiveFormsModule, FormBuilder, Validators, FormGroup } 
           </form>
         </div>
       </div>
+
+      <!-- Delete Confirm Dialog -->
+      <app-confirm-dialog
+        [visible]="showDeleteDialog()"
+        title="Delete Tenant"
+        message="Are you sure you want to delete this tenant? This action cannot be undone."
+        confirmLabel="Delete"
+        cancelLabel="Cancel"
+        variant="danger"
+        (confirmed)="confirmDelete()"
+        (cancelled)="showDeleteDialog.set(false)">
+      </app-confirm-dialog>
+
+      <app-tenant-verification-dialog
+        [visible]="showVerificationDialog()"
+        [tenant]="verificationTenant()"
+        (closed)="closeVerificationDialog()"
+        (completed)="handleVerificationCompleted()">
+      </app-tenant-verification-dialog>
     </div>
   `
 })
@@ -323,9 +327,10 @@ export class Tenants implements OnInit {
   createLoading = signal(false);
   plans = signal<any[]>([]);
 
-  isSendingOtp = signal(false);
-  isVerifyingOtp = signal(false);
-  verificationOtp = signal('');
+  showDeleteDialog = signal(false);
+  pendingDeleteId = signal<string | null>(null);
+  showVerificationDialog = signal(false);
+  verificationTenant = signal<any>(null);
 
   createForm: FormGroup = this.fb.group({
     Name: ['', Validators.required],
@@ -384,15 +389,25 @@ export class Tenants implements OnInit {
   }
 
   deleteTenant(id: string) {
-    if (confirm('Are you sure you want to delete this tenant?')) {
-      this.api.delete(`/api/platform/tenants/${id}/delete`).subscribe({
-        next: () => {
-          this.toast.success('Success', 'Tenant deleted.');
-          this.loadTenants();
-        },
-        error: (err) => this.toast.error('Error', err.error?.message)
-      });
-    }
+    this.pendingDeleteId.set(id);
+    this.showDeleteDialog.set(true);
+  }
+
+  confirmDelete() {
+    const id = this.pendingDeleteId();
+    if (!id) return;
+    this.showDeleteDialog.set(false);
+    this.api.delete(`/api/platform/tenants/${id}/delete`).subscribe({
+      next: () => {
+        this.toast.success('Success', 'Tenant deleted.');
+        this.pendingDeleteId.set(null);
+        this.loadTenants();
+      },
+      error: (err) => {
+        this.toast.error('Error', err.error?.message);
+        this.pendingDeleteId.set(null);
+      }
+    });
   }
 
   openCreateModal() {
@@ -446,44 +461,27 @@ export class Tenants implements OnInit {
 
   openViewModal(tenant: any) {
     this.selectedTenant.set(tenant);
-    this.verificationOtp.set('');
   }
 
   closeViewModal() {
     this.selectedTenant.set(null);
-    this.verificationOtp.set('');
   }
 
-  sendVerificationOtp(tenantId: string) {
-    this.isSendingOtp.set(true);
-    this.api.post(`/api/platform/tenants/${tenantId}/send-verification-otp`, {}).subscribe({
-      next: (res: any) => {
-        this.toast.success('Success', res.message || 'OTP sent successfully.');
-        this.isSendingOtp.set(false);
-      },
-      error: (err) => {
-        this.toast.error('Error', err.error?.message || 'Failed to send OTP.');
-        this.isSendingOtp.set(false);
-      }
-    });
+  openVerificationDialog(tenant: any) {
+    this.verificationTenant.set(tenant);
+    this.showVerificationDialog.set(true);
   }
 
-  verifyTenantOtp() {
-    const otp = this.verificationOtp();
-    if (!otp) return;
-    this.isVerifyingOtp.set(true);
-    this.api.post(`/api/tenant/email/verify-otp`, { otp }).subscribe({
-      next: (res: any) => {
-        this.toast.success('Success', res.message || 'Tenant verified successfully.');
-        this.isVerifyingOtp.set(false);
-        this.verificationOtp.set('');
-        this.loadTenants();
-        this.closeViewModal();
-      },
-      error: (err) => {
-        this.toast.error('Error', err.error?.message || 'Failed to verify OTP.');
-        this.isVerifyingOtp.set(false);
-      }
-    });
+  closeVerificationDialog() {
+    this.showVerificationDialog.set(false);
+    this.verificationTenant.set(null);
+  }
+
+  handleVerificationCompleted() {
+    const currentVerificationTenant = this.verificationTenant();
+    if (this.selectedTenant()?.id === currentVerificationTenant?.id) {
+      this.selectedTenant.update((tenant: any) => tenant ? { ...tenant, isVerified: true } : tenant);
+    }
+    this.loadTenants();
   }
 }
