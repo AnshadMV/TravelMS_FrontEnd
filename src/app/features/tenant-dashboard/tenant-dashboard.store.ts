@@ -1,9 +1,27 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, inject } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
-import { forkJoin } from 'rxjs';
-import { ApiService } from '../../core/services/api.service';
-import { AuthService } from '../../core/services/auth.service';
+import { Store } from '@ngrx/store';
 import { ToastService } from '../../shared/services/toast.service';
+import { TenantDashboardActions } from '../../store/features/tenant-dashboard/actions';
+import {
+  selectTenantActiveStaffList,
+  selectTenantActiveStaffTab,
+  selectTenantCreatingGuide,
+  selectTenantCreatingTraveler,
+  selectTenantDashboardLoading,
+  selectTenantDashboardProfile,
+  selectTenantGuides,
+  selectTenantOtpMeta,
+  selectTenantPermissions,
+  selectTenantSelectedStaff,
+  selectTenantSendingOtp,
+  selectTenantStaffDetailLoading,
+  selectTenantStaffLoading,
+  selectTenantTravelers,
+  selectTenantUpdatingStaff,
+  selectTenantVerifyingOtp
+} from '../../store/features/tenant-dashboard/selectors';
+import { selectAuthUser } from '../../store/features/auth/selectors';
 
 export interface TenantSubscription {
   planName: string;
@@ -50,29 +68,31 @@ export interface StaffMember {
 
 @Injectable({ providedIn: 'root' })
 export class TenantDashboardStore {
-  private auth = inject(AuthService);
-  private api = inject(ApiService);
+  private store = inject(Store);
   private toast = inject(ToastService);
   private fb = inject(FormBuilder);
+  private activeStaffTabSignal = this.store.selectSignal(selectTenantActiveStaffTab);
 
-  currentUser = this.auth.currentUser;
-  activeSection = signal('tenant-overview');
-
-  loading = signal(false);
-  staffLoading = signal(false);
-  staffDetailLoading = signal(false);
-  sendingOtp = signal(false);
-  verifyingOtp = signal(false);
-  creatingGuide = signal(false);
-  creatingTraveler = signal(false);
-  updatingStaff = signal(false);
-
-  profile = signal<TenantProfile | null>(null);
-  guides = signal<StaffMember[]>([]);
-  travelers = signal<StaffMember[]>([]);
-  activeStaffTab = signal<'guides' | 'travelers'>('guides');
-  selectedStaff = signal<StaffMember | null>(null);
-  otpMeta = signal<{ email: string; expiresOn: string } | null>(null);
+  currentUser = this.store.selectSignal(selectAuthUser);
+  loading = this.store.selectSignal(selectTenantDashboardLoading);
+  staffLoading = this.store.selectSignal(selectTenantStaffLoading);
+  staffDetailLoading = this.store.selectSignal(selectTenantStaffDetailLoading);
+  sendingOtp = this.store.selectSignal(selectTenantSendingOtp);
+  verifyingOtp = this.store.selectSignal(selectTenantVerifyingOtp);
+  creatingGuide = this.store.selectSignal(selectTenantCreatingGuide);
+  creatingTraveler = this.store.selectSignal(selectTenantCreatingTraveler);
+  updatingStaff = this.store.selectSignal(selectTenantUpdatingStaff);
+  profile = this.store.selectSignal(selectTenantDashboardProfile) as () => TenantProfile | null;
+  guides = this.store.selectSignal(selectTenantGuides) as () => StaffMember[];
+  travelers = this.store.selectSignal(selectTenantTravelers) as () => StaffMember[];
+  activeStaffTab = Object.assign(
+    () => this.activeStaffTabSignal(),
+    {
+      set: (tab: 'guides' | 'travelers') => this.store.dispatch(TenantDashboardActions.setActiveStaffTab({ tab }))
+    }
+  );
+  selectedStaff = this.store.selectSignal(selectTenantSelectedStaff) as () => StaffMember | null;
+  otpMeta = this.store.selectSignal(selectTenantOtpMeta);
 
   otpForm = this.fb.group({
     otp: ['', [Validators.required, Validators.pattern(/^\d{6}$/)]]
@@ -94,9 +114,9 @@ export class TenantDashboardStore {
     phone: ['', Validators.required]
   });
 
-  permissions = computed(() => this.profile()?.roles?.flatMap(role => role.permissions || []) || []);
+  permissions = this.store.selectSignal(selectTenantPermissions);
   primaryRole = computed(() => this.profile()?.roles?.[0]?.roleName || 'Tenant User');
-  activeStaffList = computed(() => this.activeStaffTab() === 'guides' ? this.guides() : this.travelers());
+  activeStaffList = this.store.selectSignal(selectTenantActiveStaffList) as () => StaffMember[];
   guideCount = computed(() => this.guides().length);
   travelerCount = computed(() => this.travelers().length);
   activeStaffCount = computed(() => [...this.guides(), ...this.travelers()].filter(member => member.isActive).length);
@@ -122,61 +142,19 @@ export class TenantDashboardStore {
   ];
 
   init() {
-    this.profile.set(this.normalizeProfile(this.currentUser()));
-    this.refreshDashboard();
-  }
-
-  setActiveSection(sectionId: string) {
-    this.activeSection.set(sectionId);
+    this.store.dispatch(TenantDashboardActions.initialize());
   }
 
   refreshDashboard() {
-    this.loading.set(true);
-    this.auth.loadProfile().subscribe({
-      next: (res) => {
-        this.profile.set(this.normalizeProfile(res.data));
-        this.loadStaff();
-        this.loading.set(false);
-      },
-      error: () => {
-        this.toast.error('Error', 'Failed to refresh tenant profile.');
-        this.loading.set(false);
-        this.loadStaff();
-      }
-    });
+    this.store.dispatch(TenantDashboardActions.loadDashboard());
   }
 
   loadStaff() {
-    this.staffLoading.set(true);
-    forkJoin({
-      guides: this.api.get<StaffMember[]>('/api/tenant/staff/guides/getAll'),
-      travelers: this.api.get<StaffMember[]>('/api/tenant/staff/travelers/getAll')
-    }).subscribe({
-      next: ({ guides, travelers }) => {
-        this.guides.set(guides.data || []);
-        this.travelers.set(travelers.data || []);
-        this.staffLoading.set(false);
-      },
-      error: () => {
-        this.toast.error('Error', 'Failed to load tenant staff.');
-        this.staffLoading.set(false);
-      }
-    });
+    this.store.dispatch(TenantDashboardActions.loadStaff());
   }
 
   sendOtp() {
-    this.sendingOtp.set(true);
-    this.api.post<{ email: string; expiresOn: string }>('/api/tenant/email/send-otp', {}).subscribe({
-      next: (res) => {
-        this.otpMeta.set(res.data);
-        this.toast.success('OTP sent', res.message);
-        this.sendingOtp.set(false);
-      },
-      error: (err) => {
-        this.toast.error('OTP failed', err.error?.message || 'Unable to send OTP.');
-        this.sendingOtp.set(false);
-      }
-    });
+    this.store.dispatch(TenantDashboardActions.sendOtp());
   }
 
   verifyOtp() {
@@ -186,19 +164,8 @@ export class TenantDashboardStore {
       return;
     }
 
-    this.verifyingOtp.set(true);
-    this.api.post('/api/tenant/email/verify-otp', { otp: this.otpForm.value.otp }).subscribe({
-      next: (res) => {
-        this.toast.success('Verification complete', res.message);
-        this.otpForm.reset();
-        this.verifyingOtp.set(false);
-        this.refreshDashboard();
-      },
-      error: (err) => {
-        this.toast.error('Verification failed', err.error?.Message || err.error?.message || 'OTP verification failed.');
-        this.verifyingOtp.set(false);
-      }
-    });
+    this.store.dispatch(TenantDashboardActions.verifyOtp({ otp: this.otpForm.value.otp || '' }));
+    this.otpForm.reset();
   }
 
   createStaff(type: 'guide' | 'traveler') {
@@ -209,38 +176,13 @@ export class TenantDashboardStore {
       return;
     }
 
-    type === 'guide' ? this.creatingGuide.set(true) : this.creatingTraveler.set(true);
-    const endpoint = type === 'guide' ? '/api/tenant/staff/guides/create' : '/api/tenant/staff/travelers/create';
-
-    this.api.post<string>(endpoint, form.getRawValue()).subscribe({
-      next: (res) => {
-        this.toast.success(`${this.toTitle(type)} created`, res.message);
-        form.reset();
-        type === 'guide' ? this.creatingGuide.set(false) : this.creatingTraveler.set(false);
-        this.activeStaffTab.set(type === 'guide' ? 'guides' : 'travelers');
-        this.loadStaff();
-      },
-      error: (err) => {
-        this.toast.error(`Create ${type} failed`, err.error?.message || 'Unable to create staff member.');
-        type === 'guide' ? this.creatingGuide.set(false) : this.creatingTraveler.set(false);
-      }
-    });
+    this.store.dispatch(TenantDashboardActions.createStaff({ staffType: type, payload: form.getRawValue() }));
+    form.reset();
   }
 
   viewStaff(member: StaffMember) {
-    this.staffDetailLoading.set(true);
-    this.selectedStaff.set(member);
-    this.api.get<StaffMember>(`/api/tenant/staff/${member.userId}/staff/getbyId`).subscribe({
-      next: (res) => {
-        this.selectedStaff.set(res.data);
-        this.updateStaffForm.patchValue({ phone: res.data.phone || '' });
-        this.staffDetailLoading.set(false);
-      },
-      error: (err) => {
-        this.toast.error('Detail failed', err.error?.message || 'Unable to load staff detail.');
-        this.staffDetailLoading.set(false);
-      }
-    });
+    this.updateStaffForm.patchValue({ phone: member.phone || '' });
+    this.store.dispatch(TenantDashboardActions.loadStaffDetail({ member }));
   }
 
   updateStaff() {
@@ -250,47 +192,24 @@ export class TenantDashboardStore {
       return;
     }
 
-    this.updatingStaff.set(true);
-    this.api.patch(`/api/tenant/staff/${member.userId}/staff/update`, this.updateStaffForm.getRawValue()).subscribe({
-      next: (res) => {
-        this.toast.success('Staff updated', res.message);
-        this.updatingStaff.set(false);
-        this.viewStaff(member);
-        this.loadStaff();
-      },
-      error: (err) => {
-        this.toast.error('Update failed', err.error?.message || 'Unable to update staff member.');
-        this.updatingStaff.set(false);
-      }
-    });
+    this.store.dispatch(TenantDashboardActions.updateStaff({ userId: member.userId, payload: this.updateStaffForm.getRawValue() }));
   }
 
   toggleStaff(member: StaffMember) {
-    this.api.put(`/api/tenant/staff/${member.userId}/toggle-active`, {}).subscribe({
-      next: (res) => {
-        this.toast.success('Status updated', res.message);
-        this.loadStaff();
-        if (this.selectedStaff()?.userId === member.userId) this.viewStaff(member);
-      },
-      error: (err) => this.toast.error('Toggle failed', err.error?.message || 'Unable to toggle staff status.')
-    });
+    this.store.dispatch(TenantDashboardActions.toggleStaff({ member }));
   }
 
   deleteStaff(member: StaffMember) {
     if (!confirm(`Delete ${member.email}?`)) return;
 
-    this.api.delete(`/api/tenant/staff/${member.userId}/staff/delete`).subscribe({
-      next: (res) => {
-        this.toast.success('Staff deleted', res.message);
-        if (this.selectedStaff()?.userId === member.userId) this.closeStaffModal();
-        this.loadStaff();
-      },
-      error: (err) => this.toast.error('Delete failed', err.error?.message || 'Unable to delete staff member.')
-    });
+    this.store.dispatch(TenantDashboardActions.deleteStaff({ member }));
+    if (this.selectedStaff()?.userId === member.userId) {
+      this.closeStaffModal();
+    }
   }
 
   closeStaffModal() {
-    this.selectedStaff.set(null);
+    this.store.dispatch(TenantDashboardActions.closeStaffModal());
     this.updateStaffForm.reset();
   }
 
@@ -301,19 +220,5 @@ export class TenantDashboardStore {
   formatDate(value?: string | null): string {
     if (!value) return 'N/A';
     return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(value));
-  }
-
-  private normalizeProfile(user: any): TenantProfile | null {
-    if (!user) return null;
-    return {
-      ...user,
-      code: user.code || user.tenantCode || '',
-      email: user.email,
-      roles: (user.roles || []).map((role: any) => ({ roleName: role.roleName || role.name || 'Tenant User', permissions: role.permissions || [] }))
-    };
-  }
-
-  private toTitle(value: string): string {
-    return value.charAt(0).toUpperCase() + value.slice(1);
   }
 }

@@ -1,15 +1,17 @@
-import { Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { RouterOutlet } from '@angular/router';
+import { Store } from '@ngrx/store';
 import { Sidebar } from './sidebar';
 import { Topbar } from './topbar';
 import { Toast } from '../toast/toast';
-import { AuthService } from '../../../core/services/auth.service';
+import { selectIsTenantUser } from '../../../store/features/auth/selectors';
 
 @Component({
   selector: 'app-layout',
   standalone: true,
   imports: [RouterOutlet, Sidebar, Topbar, Toast, NgClass],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="min-h-screen flex overflow-hidden"
          [ngClass]="isTenantUser() ? 'bg-slate-100 text-slate-900' : 'bg-navy-900 text-white'">
@@ -31,6 +33,6 @@ import { AuthService } from '../../../core/services/auth.service';
   `
 })
 export class Layout {
-  private auth = inject(AuthService);
-  isTenantUser = computed(() => this.auth.isTenantUser());
+  private store = inject(Store);
+  isTenantUser = this.store.selectSignal(selectIsTenantUser);
 }

@@ -1,16 +1,21 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ApiService } from '../../core/services/api.service';
+import { Store } from '@ngrx/store';
 import { StatusBadge } from '../../shared/components/common/status-badge';
 import { ToastService } from '../../shared/services/toast.service';
 import { FormsModule, ReactiveFormsModule, FormBuilder, Validators, FormGroup } from '@angular/forms';
 import { ConfirmDialog } from '../../shared/components/common/confirm-dialog';
 import { TenantVerificationDialog } from '../../shared/components/common/tenant-verification-dialog';
+import { TenantsActions } from '../../store/features/tenants/actions';
+import { selectAllTenants, selectTenantsLoading, selectTenantsMutationLoading } from '../../store/features/tenants/selectors';
+import { SubscriptionsActions } from '../../store/features/subscriptions/actions';
+import { selectAllPlans } from '../../store/features/subscriptions/selectors';
 
 @Component({
   selector: 'app-tenants',
   standalone: true,
   imports: [CommonModule, FormsModule, ReactiveFormsModule, ConfirmDialog, TenantVerificationDialog],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="space-y-6">
       <div class="flex items-center justify-between">
@@ -315,17 +320,18 @@ import { TenantVerificationDialog } from '../../shared/components/common/tenant-
   `
 })
 export class Tenants implements OnInit {
-  api = inject(ApiService);
+  private store = inject(Store);
   toast = inject(ToastService);
   fb = inject(FormBuilder);
   
-  loading = signal(false);
-  tenants = signal<any[]>([]);
+  loading = this.store.selectSignal(selectTenantsLoading);
+  mutationLoading = this.store.selectSignal(selectTenantsMutationLoading);
+  tenants = this.store.selectSignal(selectAllTenants);
   selectedTenant = signal<any>(null);
 
   showCreateModal = signal(false);
-  createLoading = signal(false);
-  plans = signal<any[]>([]);
+  createLoading = this.mutationLoading;
+  plans = this.store.selectSignal(selectAllPlans);
 
   showDeleteDialog = signal(false);
   pendingDeleteId = signal<string | null>(null);
@@ -348,44 +354,19 @@ export class Tenants implements OnInit {
   }
 
   loadPlans() {
-    this.api.get<any[]>('/api/platform/plans/getAll').subscribe({
-      next: (res) => this.plans.set(res.data || []),
-      error: (err) => console.error('Failed to load plans:', err)
-    });
+    this.store.dispatch(SubscriptionsActions.loadPlans({ force: true }));
   }
 
   loadTenants() {
-    this.loading.set(true);
-    this.api.get<any[]>('/api/platform/tenants/getAll').subscribe({
-      next: (res) => {
-        this.tenants.set(res.data || []);
-        this.loading.set(false);
-      },
-      error: (err) => {
-        this.toast.error('Failed to load tenants', err.error?.message);
-        this.loading.set(false);
-      }
-    });
+    this.store.dispatch(TenantsActions.loadTenants({ force: true }));
   }
 
   toggleActive(tenant: any) {
-    this.api.put(`/api/platform/tenants/${tenant.id}/toggle-active`, {}).subscribe({
-      next: () => {
-        this.toast.success('Success', 'Tenant active status toggled.');
-        this.loadTenants();
-      },
-      error: (err) => this.toast.error('Error', err.error?.message || 'Failed to toggle status.')
-    });
+    this.store.dispatch(TenantsActions.toggleTenantActive({ tenantId: tenant.id }));
   }
 
   changeStatus(id: string, statusId: number) {
-    this.api.put(`/api/platform/tenants/${id}/status`, { statusId }).subscribe({
-      next: () => {
-        this.toast.success('Success', 'Tenant status updated.');
-        this.loadTenants();
-      },
-      error: (err) => this.toast.error('Error', err.error?.message)
-    });
+    this.store.dispatch(TenantsActions.updateTenantStatus({ tenantId: id, statusId }));
   }
 
   deleteTenant(id: string) {
@@ -397,17 +378,8 @@ export class Tenants implements OnInit {
     const id = this.pendingDeleteId();
     if (!id) return;
     this.showDeleteDialog.set(false);
-    this.api.delete(`/api/platform/tenants/${id}/delete`).subscribe({
-      next: () => {
-        this.toast.success('Success', 'Tenant deleted.');
-        this.pendingDeleteId.set(null);
-        this.loadTenants();
-      },
-      error: (err) => {
-        this.toast.error('Error', err.error?.message);
-        this.pendingDeleteId.set(null);
-      }
-    });
+    this.store.dispatch(TenantsActions.deleteTenant({ tenantId: id }));
+    this.pendingDeleteId.set(null);
   }
 
   openCreateModal() {
@@ -432,7 +404,6 @@ export class Tenants implements OnInit {
       return;
     }
 
-    this.createLoading.set(true);
     const formValues = this.createForm.value;
     
     // Create multipart/form-data
@@ -445,18 +416,8 @@ export class Tenants implements OnInit {
     formData.append('PlanId', formValues.PlanId);
     formData.append('IsActive', formValues.IsActive ? '1' : '0');
 
-    this.api.post('/api/platform/tenants/create', formData).subscribe({
-      next: (res: any) => {
-        this.toast.success('Success', res.message || 'Tenant created successfully');
-        this.closeCreateModal();
-        this.loadTenants();
-        this.createLoading.set(false);
-      },
-      error: (err) => {
-        this.toast.error('Error', err.error?.message || 'Failed to create tenant');
-        this.createLoading.set(false);
-      }
-    });
+    this.store.dispatch(TenantsActions.createTenant({ formData }));
+    this.closeCreateModal();
   }
 
   openViewModal(tenant: any) {

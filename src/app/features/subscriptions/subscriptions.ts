@@ -1,13 +1,21 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ApiService } from '../../core/services/api.service';
-import { ToastService } from '../../shared/services/toast.service';
+import { Store } from '@ngrx/store';
 import { StatusBadge } from '../../shared/components/common/status-badge';
+import { SubscriptionsActions } from '../../store/features/subscriptions/actions';
+import {
+  selectAllPlans,
+  selectAllTenantSubscriptions,
+  selectPlansLoading,
+  selectSubscriptionsMutationLoading,
+  selectTenantSubscriptionsLoading
+} from '../../store/features/subscriptions/selectors';
 
 @Component({
   selector: 'app-subscriptions',
   standalone: true,
   imports: [CommonModule, StatusBadge],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="space-y-6">
       <div class="flex items-center justify-between">
@@ -171,14 +179,14 @@ import { StatusBadge } from '../../shared/components/common/status-badge';
   `
 })
 export class Subscriptions implements OnInit {
-  api = inject(ApiService);
-  toast = inject(ToastService);
+  private store = inject(Store);
 
   activeTab = signal<'plans' | 'tenant-subs'>('plans');
-  loadingPlans = signal(false);
-  loadingSubs = signal(false);
-  plans = signal<any[]>([]);
-  subs = signal<any[]>([]);
+  loadingPlans = this.store.selectSignal(selectPlansLoading);
+  loadingSubs = this.store.selectSignal(selectTenantSubscriptionsLoading);
+  mutationLoading = this.store.selectSignal(selectSubscriptionsMutationLoading);
+  plans = this.store.selectSignal(selectAllPlans);
+  subs = this.store.selectSignal(selectAllTenantSubscriptions);
 
   ngOnInit() {
     this.loadPlans();
@@ -191,45 +199,11 @@ export class Subscriptions implements OnInit {
   }
 
   loadPlans() {
-    this.loadingPlans.set(true);
-    this.api.get<any[]>('/api/platform/plans/getAll').subscribe({
-      next: (res) => {
-        this.plans.set(res.data || []);
-        this.loadingPlans.set(false);
-      },
-      error: (err) => {
-        this.toast.error('Failed to load plans');
-        this.loadingPlans.set(false);
-      }
-    });
+    this.store.dispatch(SubscriptionsActions.loadPlans({ force: true }));
   }
 
   loadTenantSubs() {
-    this.loadingSubs.set(true);
-    this.api.get<any[]>('/api/platform/tenants/getBySubscriptions').subscribe({
-      next: (res) => {
-        // Mock computation for days remaining if not present
-        const data = (res.data || []).map(s => {
-          if (s.daysRemaining === undefined && s.endDate) {
-            const end = new Date(s.endDate).getTime();
-            const now = new Date().getTime();
-            s.daysRemaining = Math.max(0, Math.ceil((end - now) / (1000 * 3600 * 24)));
-          } else {
-            s.daysRemaining = s.daysRemaining || 0;
-          }
-          if (!s.statusLabel) {
-            s.statusLabel = s.daysRemaining > 0 ? 'Active' : 'Expired';
-          }
-          return s;
-        });
-        this.subs.set(data);
-        this.loadingSubs.set(false);
-      },
-      error: (err) => {
-        this.toast.error('Failed to load subscriptions');
-        this.loadingSubs.set(false);
-      }
-    });
+    this.store.dispatch(SubscriptionsActions.loadTenantSubscriptions({ force: true }));
   }
 
   getRemainingPercentage(startStr: string, endStr: string): number {
@@ -245,30 +219,18 @@ export class Subscriptions implements OnInit {
   }
 
   togglePlanStatus(plan: any) {
-    this.api.put(`/api/platform/plans/${plan.id}/toggle-status`, {}).subscribe({
-      next: () => {
-        this.toast.success('Success', `Plan ${plan.name} toggled`);
-        this.loadPlans();
-      },
-      error: () => this.toast.error('Error', 'Failed to toggle plan')
-    });
+    this.store.dispatch(SubscriptionsActions.togglePlanStatus({ planId: plan.id, planName: plan.name }));
   }
 
   deletePlan(id: string) {
     if (confirm('Are you sure you want to delete this plan?')) {
-      this.api.delete(`/api/platform/plans/${id}/delete`).subscribe({
-        next: () => { this.toast.success('Success', 'Plan deleted'); this.loadPlans(); },
-        error: () => this.toast.error('Error', 'Failed to delete plan')
-      });
+      this.store.dispatch(SubscriptionsActions.deletePlan({ planId: id }));
     }
   }
 
   cancelSub(tenantId: string) {
     if (confirm('Are you sure you want to cancel subscription?')) {
-      this.api.put(`/api/platform/tenants/${tenantId}/subscription/cancel`, {}).subscribe({
-        next: () => { this.toast.success('Success', 'Subscription cancelled'); this.loadTenantSubs(); },
-        error: () => this.toast.error('Error', 'Failed to cancel')
-      });
+      this.store.dispatch(SubscriptionsActions.cancelTenantSubscription({ tenantId }));
     }
   }
 }

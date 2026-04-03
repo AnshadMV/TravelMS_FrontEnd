@@ -1,13 +1,15 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ApiService } from '../../core/services/api.service';
-import { ToastService } from '../../shared/services/toast.service';
+import { Store } from '@ngrx/store';
 import { StatusBadge } from '../../shared/components/common/status-badge';
+import { UsersActions } from '../../store/features/users/actions';
+import { selectAllUsers, selectUsersLoading } from '../../store/features/users/selectors';
 
 @Component({
   selector: 'app-platform-users',
   standalone: true,
   imports: [CommonModule, StatusBadge],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="space-y-6">
       <div class="flex items-center justify-between">
@@ -105,49 +107,25 @@ import { StatusBadge } from '../../shared/components/common/status-badge';
   `
 })
 export class PlatformUsers implements OnInit {
-  api = inject(ApiService);
-  toast = inject(ToastService);
-
-  loading = signal(false);
-  users = signal<any[]>([]);
+  private store = inject(Store);
+  loading = this.store.selectSignal(selectUsersLoading);
+  users = this.store.selectSignal(selectAllUsers);
 
   ngOnInit() {
     this.loadUsers();
   }
 
   loadUsers() {
-    this.loading.set(true);
-    this.api.get<any[]>('/api/platform/users/getAll').subscribe({
-      next: (res) => {
-        this.users.set(res.data || []);
-        this.loading.set(false);
-      },
-      error: () => {
-        this.toast.error('Error loading users');
-        this.loading.set(false);
-      }
-    });
+    this.store.dispatch(UsersActions.loadUsers({ force: true }));
   }
 
   toggleActive(user: any) {
-    this.api.put(`/api/platform/users/${user.id}/toggle-active`, {}).subscribe({
-      next: () => {
-        this.toast.success('Success', `Toggled user ${user.email}`);
-        this.loadUsers();
-      },
-      error: () => this.toast.error('Error', 'Failed to toggle')
-    });
+    this.store.dispatch(UsersActions.toggleUserActive({ userId: user.id, email: user.email }));
   }
 
   deleteUser(id: string) {
     if (confirm('Are you sure you want to delete this user?')) {
-      this.api.delete(`/api/platform/users/${id}/delete`).subscribe({
-        next: () => {
-          this.toast.success('Success', 'User deleted');
-          this.loadUsers();
-        },
-        error: () => this.toast.error('Error', 'Failed to delete')
-      });
+      this.store.dispatch(UsersActions.deleteUser({ userId: id }));
     }
   }
 }

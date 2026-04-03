@@ -1,13 +1,15 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ApiService } from '../../core/services/api.service';
-import { ToastService } from '../../shared/services/toast.service';
+import { Store } from '@ngrx/store';
 import { StatusBadge } from '../../shared/components/common/status-badge';
+import { PermissionsActions } from '../../store/features/permissions/actions';
+import { selectAllPermissions, selectPermissionsLoading } from '../../store/features/permissions/selectors';
 
 @Component({
   selector: 'app-permissions',
   standalone: true,
   imports: [CommonModule, StatusBadge],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="space-y-6">
       <div class="flex items-center justify-between">
@@ -89,49 +91,25 @@ import { StatusBadge } from '../../shared/components/common/status-badge';
   `
 })
 export class Permissions implements OnInit {
-  api = inject(ApiService);
-  toast = inject(ToastService);
-
-  loading = signal(false);
-  perms = signal<any[]>([]);
+  private store = inject(Store);
+  loading = this.store.selectSignal(selectPermissionsLoading);
+  perms = this.store.selectSignal(selectAllPermissions);
 
   ngOnInit() {
     this.loadPermissions();
   }
 
   loadPermissions() {
-    this.loading.set(true);
-    this.api.get<any[]>('/api/platform/permissions/getAll').subscribe({
-      next: (res) => {
-        this.perms.set(res.data || []);
-        this.loading.set(false);
-      },
-      error: () => {
-        this.toast.error('Error loading permissions');
-        this.loading.set(false);
-      }
-    });
+    this.store.dispatch(PermissionsActions.loadPermissions({ force: true }));
   }
 
   toggleActive(perm: any) {
-    this.api.put(`/api/platform/permissions/${perm.id}/toggle-active`, {}).subscribe({
-      next: () => {
-        this.toast.success('Success', `Toggled permission ${perm.code}`);
-        this.loadPermissions();
-      },
-      error: () => this.toast.error('Error', 'Failed to toggle')
-    });
+    this.store.dispatch(PermissionsActions.togglePermissionActive({ permissionId: perm.id, code: perm.code }));
   }
 
   deletePerm(id: string) {
     if (confirm('Are you sure you want to delete this permission?')) {
-      this.api.delete(`/api/platform/permissions/${id}/delete`).subscribe({
-        next: () => {
-          this.toast.success('Success', 'Permission deleted');
-          this.loadPermissions();
-        },
-        error: () => this.toast.error('Error', 'Failed to delete')
-      });
+      this.store.dispatch(PermissionsActions.deletePermission({ permissionId: id }));
     }
   }
 }

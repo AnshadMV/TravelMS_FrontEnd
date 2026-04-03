@@ -1,11 +1,14 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { AuthService } from '../../../core/services/auth.service';
+import { Store } from '@ngrx/store';
+import { AuthActions } from '../../../store/features/auth/actions';
+import { selectAuthError, selectAuthLoading, selectAuthRoleNames, selectAuthUser, selectIsTenantUser } from '../../../store/features/auth/selectors';
 
 @Component({
   selector: 'app-topbar',
   standalone: true,
   imports: [CommonModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="h-full flex items-center justify-between px-6"
             [class.text-slate-900]="isTenantUser()"
@@ -150,12 +153,15 @@ import { AuthService } from '../../../core/services/auth.service';
   `]
 })
 export class Topbar {
-  auth = inject(AuthService);
-  currentUser = this.auth.currentUser;
-  isTenantUser = computed(() => this.auth.isTenantUser());
+  private store = inject(Store);
+  currentUser = this.store.selectSignal(selectAuthUser);
+  isTenantUser = this.store.selectSignal(selectIsTenantUser);
+  profileLoading = this.store.selectSignal(selectAuthLoading);
+  profileError = this.store.selectSignal(selectAuthError);
+  roleNames = this.store.selectSignal(selectAuthRoleNames);
 
   roleLabel = computed(() => {
-    const roles = this.auth.getRoleNames(this.currentUser());
+    const roles = this.roleNames();
     if (!roles.length) {
       return this.isTenantUser() ? 'Tenant User' : 'Platform Admin';
     }
@@ -166,10 +172,11 @@ export class Topbar {
   });
 
   showProfilePopup = false;
-  profileLoading = signal(false);
-  profileResponse = signal<any | null>(null);
-  profileError = signal<string | null>(null);
   showRawJson = false;
+  profileResponse = computed(() => this.currentUser() ? ({
+    message: 'Profile synced from the server session.',
+    data: this.currentUser()
+  }) : null);
 
   identityFields = computed(() => {
     const data = this.profileResponse()?.data;
@@ -200,20 +207,7 @@ export class Topbar {
   }
 
   fetchProfile() {
-    this.profileLoading.set(true);
-    this.profileError.set(null);
-    this.profileResponse.set(null);
-
-    this.auth.loadProfile().subscribe({
-      next: (res) => {
-        this.profileResponse.set(res);
-        this.profileLoading.set(false);
-      },
-      error: (err) => {
-        this.profileError.set(err?.error?.message || err?.message || 'Failed to fetch profile.');
-        this.profileLoading.set(false);
-      }
-    });
+    this.store.dispatch(AuthActions.loadProfile({ suppressError: false }));
   }
 
   private formatValue(value: unknown): string {
@@ -225,6 +219,6 @@ export class Topbar {
   }
 
   logout() {
-    this.auth.logout();
+    this.store.dispatch(AuthActions.logout());
   }
 }

@@ -1,24 +1,28 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
-import { AuthService } from '../services/auth.service';
-import { catchError, map, of } from 'rxjs';
+import { Store } from '@ngrx/store';
+import { combineLatest, filter, map, take } from 'rxjs';
+import { AuthActions } from '../../store/features/auth/actions';
+import { selectAuthInitialized, selectAuthLoading, selectAuthUser } from '../../store/features/auth/selectors';
 
-// Guard now relies on server session (cookies) instead of tokens in localStorage.
 export const authGuard: CanActivateFn = () => {
-    const authService = inject(AuthService);
+    const store = inject(Store);
     const router = inject(Router);
 
-    // If profile already loaded, allow immediately.
-    if (authService.currentUser()) {
+    const currentUser = store.selectSignal(selectAuthUser)();
+    if (currentUser) {
         return true;
     }
 
-    // Otherwise, attempt to load profile using existing cookies.
-    return authService.loadProfile().pipe(
-        map(() => true),
-        catchError(() => {
-            router.navigate(['/login']);
-            return of(false);
-        })
+    store.dispatch(AuthActions.loadProfile({ redirectToLogin: true, suppressError: true }));
+
+    return combineLatest([
+        store.select(selectAuthUser),
+        store.select(selectAuthLoading),
+        store.select(selectAuthInitialized)
+    ]).pipe(
+        filter(([, loading, initialized]) => initialized && !loading),
+        take(1),
+        map(([user]) => user ? true : router.createUrlTree(['/login']))
     );
 };

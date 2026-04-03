@@ -1,12 +1,18 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ApiService } from '../../core/services/api.service';
-import { forkJoin, map } from 'rxjs';
+import { Store } from '@ngrx/store';
+import { TenantsActions } from '../../store/features/tenants/actions';
+import { selectAllTenants, selectTenantsLoading } from '../../store/features/tenants/selectors';
+import { UsersActions } from '../../store/features/users/actions';
+import { selectAllUsers, selectUsersLoading } from '../../store/features/users/selectors';
+import { SubscriptionsActions } from '../../store/features/subscriptions/actions';
+import { selectAllPlans, selectPlansLoading } from '../../store/features/subscriptions/selectors';
 
 @Component({
-    selector: 'app-dashboard',
-    standalone: true,
-    imports: [CommonModule],
+  selector: 'app-dashboard',
+  standalone: true,
+  imports: [CommonModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
     <div class="auto-cols-fr max-w-7xl mx-auto space-y-6">
       <div class="flex items-center justify-between">
@@ -64,14 +70,20 @@ import { forkJoin, map } from 'rxjs';
   `
 })
 export class Dashboard implements OnInit {
-    api = inject(ApiService);
+    private store = inject(Store);
+    tenants = this.store.selectSignal(selectAllTenants);
+    users = this.store.selectSignal(selectAllUsers);
+    plans = this.store.selectSignal(selectAllPlans);
+    tenantsLoading = this.store.selectSignal(selectTenantsLoading);
+    usersLoading = this.store.selectSignal(selectUsersLoading);
+    plansLoading = this.store.selectSignal(selectPlansLoading);
 
-    loading = signal(true);
-    stats = signal<any[]>([
-        { title: 'Total Tenants', value: null, icon: 'business', iconBg: 'bg-blue-50', iconColor: 'text-blue-600', bgColor: 'from-blue-600 to-indigo-600' },
-        { title: 'Active Tenants', value: null, icon: 'factory', iconBg: 'bg-green-50', iconColor: 'text-green-600', bgColor: 'from-green-600 to-emerald-600' },
-        { title: 'Platform Users', value: null, icon: 'group', iconBg: 'bg-purple-50', iconColor: 'text-purple-600', bgColor: 'from-purple-600 to-fuchsia-600' },
-        { title: 'Subscription Plans', value: null, icon: 'local_offer', iconBg: 'bg-amber-50', iconColor: 'text-amber-600', bgColor: 'from-amber-600 to-orange-600' }
+    loading = computed(() => this.tenantsLoading() || this.usersLoading() || this.plansLoading());
+    stats = computed(() => [
+        { title: 'Total Tenants', value: this.tenants().length, icon: 'business', iconBg: 'bg-blue-50', iconColor: 'text-blue-600', bgColor: 'from-blue-600 to-indigo-600' },
+        { title: 'Active Tenants', value: this.tenants().filter((tenant: any) => tenant.isActive).length, icon: 'factory', iconBg: 'bg-green-50', iconColor: 'text-green-600', bgColor: 'from-green-600 to-emerald-600' },
+        { title: 'Platform Users', value: this.users().length, icon: 'group', iconBg: 'bg-purple-50', iconColor: 'text-purple-600', bgColor: 'from-purple-600 to-fuchsia-600' },
+        { title: 'Subscription Plans', value: this.plans().length, icon: 'local_offer', iconBg: 'bg-amber-50', iconColor: 'text-amber-600', bgColor: 'from-amber-600 to-orange-600' }
     ]);
 
     ngOnInit() {
@@ -79,32 +91,8 @@ export class Dashboard implements OnInit {
     }
 
     loadStats() {
-        this.loading.set(true);
-
-        // Using forkJoin gracefully handles the failure on unavailable API during design.
-        forkJoin({
-            tenants: this.api.get<any[]>('/api/platform/tenants/getAll'),
-            users: this.api.get<any[]>('/api/platform/users/getAll'),
-            plans: this.api.get<any[]>('/api/platform/plans/getAll')
-        }).pipe(
-            map(res => ({
-                tenants: res.tenants?.data?.length || 0,
-                activeTenants: (res.tenants?.data || []).filter((t: any) => t.isActive).length,
-                users: res.users?.data?.length || 0,
-                plans: res.plans?.data?.length || 0
-            }))
-        ).subscribe({
-            next: (data) => {
-                this.stats.update(s => {
-                    s[0].value = data.tenants;
-                    s[1].value = data.activeTenants;
-                    s[2].value = data.users;
-                    s[3].value = data.plans;
-                    return [...s];
-                });
-                this.loading.set(false);
-            },
-            error: () => this.loading.set(false)
-        });
+        this.store.dispatch(TenantsActions.loadTenants({ force: true }));
+        this.store.dispatch(UsersActions.loadUsers({ force: true }));
+        this.store.dispatch(SubscriptionsActions.loadPlans({ force: true }));
     }
 }

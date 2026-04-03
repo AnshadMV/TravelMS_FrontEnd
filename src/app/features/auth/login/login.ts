@@ -1,9 +1,11 @@
 import { isPlatformBrowser } from '@angular/common';
-import { Component, inject, OnInit, PLATFORM_ID } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit, PLATFORM_ID } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { AuthService } from '../../../core/services/auth.service';
+import { Store } from '@ngrx/store';
+import { AuthActions } from '../../../store/features/auth/actions';
+import { selectAuthError, selectAuthLoading, selectDefaultRoute, selectIsAuthenticated } from '../../../store/features/auth/selectors';
 
 const REMEMBERED_EMAIL_KEY = 'travelms.rememberedEmail';
 
@@ -16,6 +18,7 @@ type BrowserCredential = {
   selector: 'app-login',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="login-container min-h-screen w-full flex bg-slate-50 relative overflow-hidden font-sans">
       
@@ -77,9 +80,9 @@ type BrowserCredential = {
           
           <form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-6" autocomplete="on" method="post">
             <!-- Error Message -->
-            <div *ngIf="errorMsg" class="p-4 bg-red-50 text-red-600 border border-red-100 rounded-xl text-sm flex items-start gap-3 animate-fade-in shadow-sm">
+            <div *ngIf="errorMsg()" class="p-4 bg-red-50 text-red-600 border border-red-100 rounded-xl text-sm flex items-start gap-3 animate-fade-in shadow-sm">
               <span class="material-symbols-rounded text-red-500 text-xl">error</span>
-              <span class="pt-0.5">{{ errorMsg }}</span>
+              <span class="pt-0.5">{{ errorMsg() }}</span>
             </div>
             
             <div class="space-y-1.5 focus-within:text-blue-600 text-slate-600 transition-colors">
@@ -114,13 +117,13 @@ type BrowserCredential = {
             </div>
             
             <div class="pt-2">
-              <button type="submit" [disabled]="form.invalid || loading" 
+              <button type="submit" [disabled]="form.invalid || loading()" 
                       class="relative w-full flex justify-center py-3.5 px-4 border border-transparent rounded-xl shadow-lg shadow-blue-500/30 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-500/50 disabled:opacity-60 disabled:shadow-none disabled:cursor-not-allowed transition-all hover:scale-[1.02] active:scale-[0.98] overflow-hidden group">
                 <div class="absolute inset-0 w-full h-full bg-white/20 -translate-x-full group-hover:animate-shimmer"></div>
                 <div class="flex items-center">
-                  <span *ngIf="loading" class="material-symbols-rounded animate-spin mr-2">progress_activity</span>
-                  <span *ngIf="!loading">Sign In to Dashboard</span>
-                  <span *ngIf="loading">Signing In...</span>
+                  <span *ngIf="loading()" class="material-symbols-rounded animate-spin mr-2">progress_activity</span>
+                  <span *ngIf="!loading()">Sign In to Dashboard</span>
+                  <span *ngIf="loading()">Signing In...</span>
                 </div>
               </button>
             </div>
@@ -170,14 +173,18 @@ type BrowserCredential = {
 })
 export class Login implements OnInit {
   private fb = inject(FormBuilder);
-  private auth = inject(AuthService);
   private router = inject(Router);
+  private store = inject(Store);
   private platformId = inject(PLATFORM_ID);
   private isBrowser = isPlatformBrowser(this.platformId);
+  loading = this.store.selectSignal(selectAuthLoading);
+  errorMsg = this.store.selectSignal(selectAuthError);
+  isAuthenticated = this.store.selectSignal(selectIsAuthenticated);
+  defaultRoute = this.store.selectSignal(selectDefaultRoute);
 
   ngOnInit() {
-    if (this.auth.currentUser()) {
-      this.router.navigate([this.auth.getDefaultRoute()]);
+    if (this.isAuthenticated()) {
+      this.router.navigate([this.defaultRoute()]);
       return;
     }
 
@@ -191,34 +198,23 @@ export class Login implements OnInit {
     rememberMe: [true]
   });
 
-  loading = false;
-  errorMsg = '';
-
   onSubmit() {
     if (this.form.invalid) return;
-    this.loading = true;
-    this.errorMsg = '';
+    this.store.dispatch(AuthActions.clearError());
 
     const { email, password, rememberMe } = this.form.getRawValue();
     const normalizedEmail = (email || '').trim();
     const normalizedPassword = password || '';
 
-    this.auth.login({
-      email: normalizedEmail,
-      password: normalizedPassword
-    }).subscribe({
-      next: async () => {
-        this.persistRememberedEmail(rememberMe ?? false, normalizedEmail);
-        await this.storeBrowserCredential(rememberMe ?? false, normalizedEmail, normalizedPassword);
+    this.persistRememberedEmail(rememberMe ?? false, normalizedEmail);
+    void this.storeBrowserCredential(rememberMe ?? false, normalizedEmail, normalizedPassword);
 
-        const user = this.auth.currentUser();
-        this.router.navigate([this.auth.getDefaultRoute(user)]);
-      },
-      error: (err) => {
-        this.loading = false;
-        this.errorMsg = err.error?.message || 'Login failed. Invalid credentials.';
+    this.store.dispatch(AuthActions.login({
+      credentials: {
+        email: normalizedEmail,
+        password: normalizedPassword
       }
-    });
+    }));
   }
 
   private restoreRememberedEmail() {

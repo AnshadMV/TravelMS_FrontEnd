@@ -1,12 +1,15 @@
 import { HttpInterceptorFn, HttpErrorResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
+import { Store } from '@ngrx/store';
 import { AuthService } from '../services/auth.service';
 import { catchError, switchMap, throwError } from 'rxjs';
+import { AuthActions } from '../../store/features/auth/actions';
 
 // With HttpOnly cookies, refresh endpoint uses cookie-based refresh token.
 // On 401, call /api/auth/refresh once, then retry original request.
 export const refreshInterceptor: HttpInterceptorFn = (req, next) => {
     const authService = inject(AuthService);
+    const store = inject(Store);
 
     return next(req).pipe(
         catchError((error: HttpErrorResponse) => {
@@ -21,7 +24,7 @@ export const refreshInterceptor: HttpInterceptorFn = (req, next) => {
                         return next(req);
                     }),
                     catchError(err => {
-                        authService.clearAndRedirect();
+                        store.dispatch(AuthActions.sessionExpired());
                         return throwError(() => err);
                     })
                 );
