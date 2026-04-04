@@ -10,11 +10,15 @@ import { AuthActions } from '../../store/features/auth/actions';
 export const refreshInterceptor: HttpInterceptorFn = (req, next) => {
     const authService = inject(AuthService);
     const store = inject(Store);
+    const isGoogleOAuthRequest =
+        req.url.includes('/api/auth/oauth/google') ||
+        req.url.includes('/api/auth/oauth/google/callback');
 
     return next(req).pipe(
         catchError((error: HttpErrorResponse) => {
             if (
                 error.status === 401 &&
+                !isGoogleOAuthRequest &&
                 !req.url.includes('/api/auth/login') &&
                 !req.url.includes('/api/auth/refresh')
             ) {

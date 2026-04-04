@@ -40,6 +40,18 @@ export class AuthEffects {
     )
   );
 
+  googleLogin$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AuthActions.googleLogin),
+      exhaustMap(({ code }) =>
+        this.authService.loginWithGoogle(code).pipe(
+          map(response => AuthActions.loginSuccess({ response })),
+          catchError(error => of(AuthActions.loginFailure({ error })))
+        )
+      )
+    )
+  );
+
   loginSuccessNavigate$ = createEffect(
     () =>
       this.actions$.pipe(

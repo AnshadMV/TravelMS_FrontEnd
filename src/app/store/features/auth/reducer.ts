@@ -6,7 +6,7 @@ export const authFeature = createFeature({
   name: 'auth',
   reducer: createReducer(
     initialAuthState,
-    on(AuthActions.loadProfile, AuthActions.login, AuthActions.refreshSession, state => ({
+    on(AuthActions.loadProfile, AuthActions.login, AuthActions.googleLogin, AuthActions.refreshSession, state => ({
       ...state,
       loading: true,
       error: null

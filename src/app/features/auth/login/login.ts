@@ -1,9 +1,11 @@
 import { isPlatformBrowser } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, OnInit, PLATFORM_ID } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, OnInit, PLATFORM_ID, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Store } from '@ngrx/store';
+import { finalize } from 'rxjs';
+import { AuthService } from '../../../core/services/auth.service';
 import { AuthActions } from '../../../store/features/auth/actions';
 import { selectAuthError, selectAuthLoading, selectDefaultRoute, selectIsAuthenticated } from '../../../store/features/auth/selectors';
 
@@ -117,7 +119,7 @@ type BrowserCredential = {
             </div>
             
             <div class="pt-2">
-              <button type="submit" [disabled]="form.invalid || loading()" 
+              <button type="submit" [disabled]="form.invalid || busy()" 
                       class="relative w-full flex justify-center py-3.5 px-4 border border-transparent rounded-xl shadow-lg shadow-blue-500/30 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-500/50 disabled:opacity-60 disabled:shadow-none disabled:cursor-not-allowed transition-all hover:scale-[1.02] active:scale-[0.98] overflow-hidden group">
                 <div class="absolute inset-0 w-full h-full bg-white/20 -translate-x-full group-hover:animate-shimmer"></div>
                 <div class="flex items-center">
@@ -127,6 +129,29 @@ type BrowserCredential = {
                 </div>
               </button>
             </div>
+
+            <div class="relative py-1">
+              <div class="absolute inset-0 flex items-center">
+                <div class="w-full border-t border-slate-200"></div>
+              </div>
+              <div class="relative flex justify-center">
+                <span class="bg-white px-3 text-xs font-semibold uppercase tracking-[0.22em] text-slate-400">or</span>
+              </div>
+            </div>
+
+            <button type="button"
+                    (click)="startGoogleLogin()"
+                    [disabled]="busy()"
+                    class="flex w-full items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60">
+              <span *ngIf="googleLoading()" class="material-symbols-rounded animate-spin text-lg text-blue-600">progress_activity</span>
+              <svg *ngIf="!googleLoading()" class="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.2-.9 2.2-1.9 2.9l3.1 2.4c1.8-1.7 2.8-4.1 2.8-6.9 0-.7-.1-1.4-.2-2H12z"/>
+                <path fill="#34A853" d="M12 22c2.7 0 5-.9 6.7-2.5l-3.1-2.4c-.9.6-2 .9-3.5.9-2.6 0-4.8-1.8-5.6-4.1H3.3v2.5C5 19.7 8.2 22 12 22z"/>
+                <path fill="#4A90E2" d="M6.4 13.9c-.2-.6-.3-1.2-.3-1.9s.1-1.3.3-1.9V7.6H3.3C2.5 9.1 2 10.5 2 12s.5 2.9 1.3 4.4l3.1-2.5z"/>
+                <path fill="#FBBC05" d="M12 6c1.5 0 2.8.5 3.8 1.5l2.8-2.8C17 3.1 14.7 2 12 2 8.2 2 5 4.3 3.3 7.6l3.1 2.5C7.2 7.8 9.4 6 12 6z"/>
+              </svg>
+              <span>{{ googleLoading() ? 'Redirecting to Google...' : 'Continue with Google' }}</span>
+            </button>
           </form>
           
           <div class="mt-8 pt-8 border-t border-slate-100 text-center text-sm text-slate-500">
@@ -175,12 +200,15 @@ export class Login implements OnInit {
   private fb = inject(FormBuilder);
   private router = inject(Router);
   private store = inject(Store);
+  private authService = inject(AuthService);
   private platformId = inject(PLATFORM_ID);
   private isBrowser = isPlatformBrowser(this.platformId);
   loading = this.store.selectSignal(selectAuthLoading);
   errorMsg = this.store.selectSignal(selectAuthError);
   isAuthenticated = this.store.selectSignal(selectIsAuthenticated);
   defaultRoute = this.store.selectSignal(selectDefaultRoute);
+  googleLoading = signal(false);
+  busy = computed(() => this.loading() || this.googleLoading());
 
   ngOnInit() {
     if (this.isAuthenticated()) {
@@ -215,6 +243,45 @@ export class Login implements OnInit {
         password: normalizedPassword
       }
     }));
+  }
+
+  startGoogleLogin() {
+    if (this.googleLoading()) {
+      return;
+    }
+
+    this.store.dispatch(AuthActions.clearError());
+    this.googleLoading.set(true);
+
+    this.authService.getGoogleAuthUrl()
+      .pipe(finalize(() => this.googleLoading.set(false)))
+      .subscribe({
+        next: ({ redirectUrl }) => {
+          if (!redirectUrl) {
+            this.store.dispatch(AuthActions.loginFailure({ error: { message: 'Google login URL was not returned by the server.' } }));
+            return;
+          }
+
+          window.location.href = this.toFrontendGoogleCallbackUrl(redirectUrl);
+        },
+        error: error => {
+          this.store.dispatch(AuthActions.loginFailure({ error }));
+        }
+      });
+  }
+
+  private toFrontendGoogleCallbackUrl(redirectUrl: string): string {
+    if (!this.isBrowser) {
+      return redirectUrl;
+    }
+
+    try {
+      const url = new URL(redirectUrl);
+      url.searchParams.set('redirect_uri', `${window.location.origin}/auth/google/callback`);
+      return url.toString();
+    } catch {
+      return redirectUrl;
+    }
   }
 
   private restoreRememberedEmail() {

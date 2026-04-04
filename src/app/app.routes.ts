@@ -4,6 +4,7 @@ import { Layout } from './shared/components/layout/layout';
 
 export const routes: Routes = [
     { path: 'login', loadComponent: () => import('./features/auth/login/login').then(m => m.Login) },
+    { path: 'auth/google/callback', loadComponent: () => import('./features/auth/google-callback/google-callback').then(m => m.GoogleCallback) },
     {
         path: '',
         component: Layout,

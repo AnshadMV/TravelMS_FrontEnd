@@ -5,6 +5,10 @@ import { Observable, switchMap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { getDefaultRoute, getRoleNames, hasPlatformRole, hasTenantContext, isTenantUser } from '../auth/auth.utils';
 
+interface GoogleAuthUrlResponse {
+    redirectUrl: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class AuthService {
     private http = inject(HttpClient);
@@ -17,6 +21,21 @@ export class AuthService {
         return this.http.post<GeneralResponse>(
             `${environment.apiUrl}/api/auth/login`,
             credentials,
+        ).pipe(
+            switchMap(() => this.loadProfile())
+        );
+    }
+
+    getGoogleAuthUrl(): Observable<GoogleAuthUrlResponse> {
+        return this.http.get<GoogleAuthUrlResponse>(
+            `${environment.apiUrl}/api/auth/oauth/google`
+        );
+    }
+
+    loginWithGoogle(code: string): Observable<any> {
+        return this.http.get(
+            `${environment.apiUrl}/api/auth/oauth/google/callback`,
+            { params: { code } }
         ).pipe(
             switchMap(() => this.loadProfile())
         );
@@ -69,5 +88,4 @@ export class AuthService {
         this.router.navigate([this.getDefaultRoute(user)]);
     }
 }
-
 

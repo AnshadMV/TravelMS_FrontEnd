@@ -7,6 +7,7 @@ export const AuthActions = createActionGroup({
     'Load Profile Success': props<{ response: any }>(),
     'Load Profile Failure': props<{ error: any; redirectToLogin?: boolean; suppressError?: boolean }>(),
     'Login': props<{ credentials: { email: string; password: string } }>(),
+    'Google Login': props<{ code: string }>(),
     'Login Success': props<{ response: any }>(),
     'Login Failure': props<{ error: any }>(),
     'Logout': emptyProps(),
