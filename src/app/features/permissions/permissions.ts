@@ -14,7 +14,7 @@ import { selectAllPermissions, selectPermissionsLoading } from '../../store/feat
     <div class="space-y-6">
       <div class="flex items-center justify-between">
         <div>
-          <h1 class="text-3xl font-bold text-white tracking-tight">Permissions</h1>
+          <h1 class="text-3xl font-bold text-black tracking-tight">Permissions</h1>
           <p class="text-slate-400 mt-1">Manage global system permissions</p>
         </div>
         <button class="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-lg font-medium shadow-lg shadow-blue-500/20 transition-all flex items-center gap-2">
@@ -26,7 +26,7 @@ import { selectAllPermissions, selectPermissionsLoading } from '../../store/feat
         <div class="p-4 border-b border-navy-800 flex justify-between items-center bg-navy-900/50">
           <div class="relative w-64">
             <span class="material-symbols-rounded absolute left-3 w-5 h-5 flex items-center justify-center text-slate-400 top-1/2 -translate-y-1/2 text-xl">search</span>
-            <input type="text" placeholder="Search permissions..." class="w-full pl-10 pr-4 py-2 bg-navy-950 border-navy-800 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all text-sm text-slate-200">
+            <input type="text" placeholder="Search permissions..." class="w-full pl-10 pr-4 py-2 bg-navy-950 border-navy-800 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all text-sm text-slate-500">
           </div>
           <button (click)="loadPermissions()" class="text-slate-400 hover:text-white transition-colors p-2 rounded hover:bg-navy-800">
             <span class="material-symbols-rounded text-lg">refresh</span>
@@ -59,7 +59,7 @@ import { selectAllPermissions, selectPermissionsLoading } from '../../store/feat
               </tr>
               <tr *ngFor="let p of perms()" class="hover:bg-navy-900/50 transition-colors">
                 <td class="px-6 py-4">
-                  <div class="font-medium text-white tracking-wide"><span class="px-2 py-1 bg-navy-800 rounded font-mono text-xs">{{p.code}}</span></div>
+                  <div class="font-medium text-black tracking-wide"><span class="px-2 py-1 bg-navy-800 rounded font-mono text-xs">{{p.code}}</span></div>
                   <div class="text-xs text-slate-400 mt-2 line-clamp-1">{{p.description}}</div>
                 </td>
                 <td class="px-6 py-4">

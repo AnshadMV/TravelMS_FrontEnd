@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { ApiService } from '../../../core/services/api.service';
+import { getApiErrorMessage } from '../../../core/utils/api-error.utils';
 import { ToastService } from '../../../shared/services/toast.service';
 import { catchError, exhaustMap, map, of, switchMap, tap } from 'rxjs';
 import { SubscriptionsActions } from './actions';
@@ -16,8 +17,32 @@ export class SubscriptionsEffects {
       ofType(SubscriptionsActions.loadPlans),
       exhaustMap(() =>
         this.api.get<any[]>('/api/platform/plans/getAll').pipe(
-          map(response => SubscriptionsActions.loadPlansSuccess({ plans: response.data || [] })),
+          map(response => SubscriptionsActions.loadPlansSuccess({ plans: (response.data || []).map(plan => normalizePlan(plan)) })),
           catchError(error => of(SubscriptionsActions.loadPlansFailure({ error })))
+        )
+      )
+    )
+  );
+
+  createPlan$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SubscriptionsActions.createPlan),
+      exhaustMap(({ payload }) =>
+        this.api.post<string>('/api/platform/plans/create', payload).pipe(
+          map(response => SubscriptionsActions.createPlanSuccess({ message: response.message, id: response.data })),
+          catchError(error => of(SubscriptionsActions.createPlanFailure({ error })))
+        )
+      )
+    )
+  );
+
+  updatePlan$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SubscriptionsActions.updatePlan),
+      exhaustMap(({ planId, payload }) =>
+        this.api.patch(`/api/platform/plans/${planId}/update`, payload).pipe(
+          map(response => SubscriptionsActions.updatePlanSuccess({ message: response.message })),
+          catchError(error => of(SubscriptionsActions.updatePlanFailure({ error })))
         )
       )
     )
@@ -30,13 +55,24 @@ export class SubscriptionsEffects {
         this.api.get<any[]>('/api/platform/tenants/getBySubscriptions').pipe(
           map(response => {
             const subscriptions = (response.data || []).map(subscription => {
-              const end = subscription?.endDate ? new Date(subscription.endDate).getTime() : 0;
-              const daysRemaining = subscription?.daysRemaining ?? (end ? Math.max(0, Math.ceil((end - Date.now()) / 86400000)) : 0);
+              const details = subscription?.subscription || {};
+              const endSource = details?.planEndOn || details?.endDate;
+              const end = endSource ? new Date(endSource).getTime() : 0;
+              const daysRemaining = details?.daysRemaining ?? (end ? Math.max(0, Math.ceil((end - Date.now()) / 86400000)) : 0);
 
               return {
                 ...subscription,
+                subscriptionId: details?.id,
+                planName: details?.planName,
+                priceMonthly: details?.priceMonthly,
+                priceYearly: details?.priceYearly,
+                durationDays: details?.durationDays,
+                startDate: details?.startDate,
+                endDate: endSource,
+                autoRenew: details?.autoRenew,
+                isSubscriptionActive: details?.isActive,
                 daysRemaining,
-                statusLabel: subscription?.statusLabel || (daysRemaining > 0 ? 'Active' : 'Expired')
+                statusLabel: details?.status || subscription?.statusLabel || (daysRemaining > 0 ? 'Active' : 'Expired')
               };
             });
 
@@ -86,7 +122,12 @@ export class SubscriptionsEffects {
 
   reloadPlansAfterMutation$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(SubscriptionsActions.togglePlanStatusSuccess, SubscriptionsActions.deletePlanSuccess),
+      ofType(
+        SubscriptionsActions.createPlanSuccess,
+        SubscriptionsActions.updatePlanSuccess,
+        SubscriptionsActions.togglePlanStatusSuccess,
+        SubscriptionsActions.deletePlanSuccess
+      ),
       switchMap(() => [SubscriptionsActions.loadPlans({ force: true })])
     )
   );
@@ -102,6 +143,8 @@ export class SubscriptionsEffects {
     () =>
       this.actions$.pipe(
         ofType(
+          SubscriptionsActions.createPlanSuccess,
+          SubscriptionsActions.updatePlanSuccess,
           SubscriptionsActions.togglePlanStatusSuccess,
           SubscriptionsActions.deletePlanSuccess,
           SubscriptionsActions.cancelTenantSubscriptionSuccess
@@ -118,15 +161,58 @@ export class SubscriptionsEffects {
       this.actions$.pipe(
         ofType(
           SubscriptionsActions.loadPlansFailure,
+          SubscriptionsActions.createPlanFailure,
+          SubscriptionsActions.updatePlanFailure,
           SubscriptionsActions.loadTenantSubscriptionsFailure,
           SubscriptionsActions.togglePlanStatusFailure,
           SubscriptionsActions.deletePlanFailure,
           SubscriptionsActions.cancelTenantSubscriptionFailure
         ),
         tap(({ error }) => {
-          this.toast.error('Error', error?.error?.message || error?.message || 'Subscription request failed.');
+          this.toast.error('Error', getApiErrorMessage(error, 'Subscription request failed.'));
         })
       ),
     { dispatch: false }
   );
+}
+
+function normalizePlan(plan: any) {
+  const featureMap = parsePlanFeatures(plan?.featuresJson);
+
+  return {
+    ...plan,
+    featuresJson: featureMap,
+    featureNames: Object.entries(featureMap)
+      .filter(([, enabled]) => !!enabled)
+      .map(([feature]) => feature),
+    activeTenantCount: Number(plan?.activeTenantCount ?? 0)
+  };
+}
+
+function parsePlanFeatures(value: unknown): Record<string, boolean> {
+  if (!value) {
+    return {};
+  }
+
+  if (typeof value === 'string') {
+    try {
+      const parsed = JSON.parse(value);
+      return isRecord(parsed) ? toBooleanRecord(parsed) : {};
+    } catch {
+      return {};
+    }
+  }
+
+  return isRecord(value) ? toBooleanRecord(value) : {};
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function toBooleanRecord(value: Record<string, unknown>): Record<string, boolean> {
+  return Object.entries(value).reduce<Record<string, boolean>>((result, [key, enabled]) => {
+    result[key] = !!enabled;
+    return result;
+  }, {});
 }

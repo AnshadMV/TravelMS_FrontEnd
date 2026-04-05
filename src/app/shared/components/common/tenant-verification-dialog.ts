@@ -3,29 +3,21 @@ import { Component, EventEmitter, HostListener, Input, OnChanges, Output, Simple
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ApiService } from '../../../core/services/api.service';
 import { ToastService } from '../../services/toast.service';
+import { CommonDialog } from './common-dialog';
 
 @Component({
   selector: 'app-tenant-verification-dialog',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, CommonDialog],
   template: `
-    <div *ngIf="visible" class="fixed inset-0 z-[210] flex items-center justify-center p-3">
-      <div class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm" (click)="close()"></div>
-
-      <div class="relative w-full max-w-2xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl"
-           style="animation: tenantVerificationIn 0.18s cubic-bezier(0.34,1.56,0.64,1) both;">
-        <div class="flex items-start justify-between border-b border-slate-200 bg-gradient-to-r from-slate-900 via-slate-800 to-indigo-950 px-5 py-4">
-          <div>
-            <p class="text-xs font-semibold uppercase tracking-[0.28em] text-purple-200">Tenant Verification</p>
-            <h2 class="mt-1.5 text-xl font-black tracking-tight text-white">{{ tenant?.name || 'Tenant' }}</h2>
-            <p class="mt-1 text-xs text-slate-300">Platform verification uses one request only.</p>
-          </div>
-          <button (click)="close()" class="rounded-full bg-white/10 p-2 text-white transition hover:bg-white/20">
-            <span class="material-symbols-rounded text-base">close</span>
-          </button>
-        </div>
-
-        <div class="p-5">
+    <app-common-dialog
+      [visible]="visible"
+      [title]="tenant?.name || 'Tenant'"
+      subtitle="Platform verification uses one request only."
+      eyebrow="Tenant Verification"
+      maxWidth="2xl"
+      (closed)="close()">
+      <div class="p-5">
           <section>
             <div class="flex items-center justify-between">
               <div>
@@ -121,16 +113,9 @@ import { ToastService } from '../../services/toast.service';
               </div>
             </form>
           </section>
-        </div>
       </div>
-    </div>
-  `,
-  styles: [`
-    @keyframes tenantVerificationIn {
-      from { opacity: 0; transform: scale(0.94) translateY(12px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
-    }
-  `]
+    </app-common-dialog>
+  `
 })
 export class TenantVerificationDialog implements OnChanges {
   private api = inject(ApiService);

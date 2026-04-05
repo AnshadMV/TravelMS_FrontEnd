@@ -1,10 +1,11 @@
 import { createEntityAdapter } from '@ngrx/entity';
 import { createFeature, createReducer, on } from '@ngrx/store';
+import { getApiErrorMessage } from '../../../core/utils/api-error.utils';
 import { UsersActions } from './actions';
 import { UsersState } from './state';
 
 export const usersAdapter = createEntityAdapter<any>({
-  selectId: user => user.id
+  selectId: user => user.userId || user.id
 });
 
 const initialState: UsersState = usersAdapter.getInitialState({
@@ -22,21 +23,26 @@ export const usersFeature = createFeature({
     on(UsersActions.loadUsersFailure, (state, { error }) => ({
       ...state,
       loading: false,
-      error: error?.error?.message || error?.message || 'Unable to load users.'
+      error: getApiErrorMessage(error, 'Unable to load users.')
     })),
-    on(UsersActions.toggleUserActive, UsersActions.deleteUser, state => ({
+    on(UsersActions.createUser, UsersActions.updateUser, UsersActions.toggleUserActive, UsersActions.deleteUser, state => ({
       ...state,
       mutationLoading: true,
       error: null
     })),
-    on(UsersActions.toggleUserActiveSuccess, UsersActions.deleteUserSuccess, state => ({
+    on(UsersActions.createUserSuccess, UsersActions.updateUserSuccess, UsersActions.toggleUserActiveSuccess, UsersActions.deleteUserSuccess, state => ({
       ...state,
       mutationLoading: false
     })),
-    on(UsersActions.toggleUserActiveFailure, UsersActions.deleteUserFailure, (state, { error }) => ({
+    on(
+      UsersActions.createUserFailure,
+      UsersActions.updateUserFailure,
+      UsersActions.toggleUserActiveFailure,
+      UsersActions.deleteUserFailure,
+      (state, { error }) => ({
       ...state,
       mutationLoading: false,
-      error: error?.error?.message || error?.message || 'User mutation failed.'
+      error: getApiErrorMessage(error, 'User mutation failed.')
     }))
   )
 });

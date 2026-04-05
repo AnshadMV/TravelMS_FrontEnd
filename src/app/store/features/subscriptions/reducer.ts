@@ -1,5 +1,6 @@
 import { createEntityAdapter } from '@ngrx/entity';
 import { createFeature, createReducer, on } from '@ngrx/store';
+import { getApiErrorMessage } from '../../../core/utils/api-error.utils';
 import { SubscriptionsActions } from './actions';
 import { SubscriptionsState } from './state';
 
@@ -33,7 +34,7 @@ export const subscriptionsFeature = createFeature({
     on(SubscriptionsActions.loadPlansFailure, (state, { error }) => ({
       ...state,
       loadingPlans: false,
-      error: error?.error?.message || error?.message || 'Unable to load plans.'
+      error: getApiErrorMessage(error, 'Unable to load plans.')
     })),
     on(SubscriptionsActions.loadTenantSubscriptions, state => ({
       ...state,
@@ -48,9 +49,11 @@ export const subscriptionsFeature = createFeature({
     on(SubscriptionsActions.loadTenantSubscriptionsFailure, (state, { error }) => ({
       ...state,
       loadingTenantSubscriptions: false,
-      error: error?.error?.message || error?.message || 'Unable to load tenant subscriptions.'
+      error: getApiErrorMessage(error, 'Unable to load tenant subscriptions.')
     })),
     on(
+      SubscriptionsActions.createPlan,
+      SubscriptionsActions.updatePlan,
       SubscriptionsActions.togglePlanStatus,
       SubscriptionsActions.deletePlan,
       SubscriptionsActions.cancelTenantSubscription,
@@ -61,6 +64,8 @@ export const subscriptionsFeature = createFeature({
       })
     ),
     on(
+      SubscriptionsActions.createPlanSuccess,
+      SubscriptionsActions.updatePlanSuccess,
       SubscriptionsActions.togglePlanStatusSuccess,
       SubscriptionsActions.deletePlanSuccess,
       SubscriptionsActions.cancelTenantSubscriptionSuccess,
@@ -70,13 +75,15 @@ export const subscriptionsFeature = createFeature({
       })
     ),
     on(
+      SubscriptionsActions.createPlanFailure,
+      SubscriptionsActions.updatePlanFailure,
       SubscriptionsActions.togglePlanStatusFailure,
       SubscriptionsActions.deletePlanFailure,
       SubscriptionsActions.cancelTenantSubscriptionFailure,
       (state, { error }) => ({
         ...state,
         mutationLoading: false,
-        error: error?.error?.message || error?.message || 'Subscription mutation failed.'
+        error: getApiErrorMessage(error, 'Subscription mutation failed.')
       })
     )
   )

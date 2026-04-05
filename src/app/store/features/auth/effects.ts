@@ -4,6 +4,7 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { catchError, exhaustMap, map, of, tap, withLatestFrom } from 'rxjs';
 import { AuthService } from '../../../core/services/auth.service';
+import { getApiErrorMessage } from '../../../core/utils/api-error.utils';
 import { ToastService } from '../../../shared/services/toast.service';
 import { AuthActions } from './actions';
 import { selectDefaultRoute } from './selectors';
@@ -115,7 +116,7 @@ export class AuthEffects {
       this.actions$.pipe(
         ofType(AuthActions.loginFailure),
         tap(({ error }) => {
-          this.toast.error('Login failed', error?.error?.message || error?.message || 'Invalid credentials.');
+          this.toast.error('Login failed', getApiErrorMessage(error, 'Invalid credentials.'));
         })
       ),
     { dispatch: false }

@@ -14,9 +14,13 @@ import { selectAuthError, selectAuthLoading, selectAuthRoleNames, selectAuthUser
             [class.text-slate-900]="isTenantUser()"
             [class.text-white]="!isTenantUser()">
       <div class="font-medium flex items-center gap-2" [class.text-slate-600]="isTenantUser()" [class.text-slate-400]="!isTenantUser()">
-        <span class="material-symbols-rounded text-xl">{{ isTenantUser() ? 'apartment' : 'admin_panel_settings' }}</span>
-        {{ 'Platform Administration' }}
+        <span class="material-symbols-rounded text-indigo-500 text-base">{{ isTenantUser() ? 'apartment' : 'admin_panel_settings' }}</span>
+        <!-- {{ 'Platform Administration' }}
+        <span class="material-symbols-rounded text-indigo-500 text-base">shield</span> -->
+                  <span class="text-indigo-700 font-semibold"> Platform Administration </span>
+                  
       </div>
+
       <div class="flex items-center gap-4">
         <div class="flex items-center gap-3">
           <div class="text-right hidden md:block">

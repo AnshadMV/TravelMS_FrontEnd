@@ -4,6 +4,7 @@ import { Store } from '@ngrx/store';
 import { StatusBadge } from '../../shared/components/common/status-badge';
 import { ToastService } from '../../shared/services/toast.service';
 import { FormsModule, ReactiveFormsModule, FormBuilder, Validators, FormGroup } from '@angular/forms';
+import { CommonDialog } from '../../shared/components/common/common-dialog';
 import { ConfirmDialog } from '../../shared/components/common/confirm-dialog';
 import { TenantVerificationDialog } from '../../shared/components/common/tenant-verification-dialog';
 import { TenantsActions } from '../../store/features/tenants/actions';
@@ -14,13 +15,13 @@ import { selectAllPlans } from '../../store/features/subscriptions/selectors';
 @Component({
   selector: 'app-tenants',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, ConfirmDialog, TenantVerificationDialog],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, CommonDialog, ConfirmDialog, TenantVerificationDialog],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="space-y-6">
       <div class="flex items-center justify-between">
         <div>
-          <h1 class="text-3xl font-bold text-white tracking-tight">Tenants</h1>
+          <h1 class="text-3xl font-bold text-black tracking-tight">Tenants</h1>
           <p class="text-slate-400 mt-1">Manage platform tenants</p>
         </div>
         <button (click)="openCreateModal()" class="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-lg font-medium shadow-lg shadow-blue-500/20 transition-all flex items-center gap-2">
@@ -114,189 +115,155 @@ import { selectAllPlans } from '../../store/features/subscriptions/selectors';
         </div>
       </div>
 
-      <!-- View Detail Modal -->
-      <div *ngIf="selectedTenant()" class="fixed inset-0 z-[100] flex items-center justify-center p-4">
-        <!-- Backdrop -->
-        <div class="fixed inset-0 bg-gray-900/50 backdrop-blur-sm transition-opacity" (click)="closeViewModal()"></div>
-        
-        <!-- Modal Content -->
-        <div class="relative bg-white border border-gray-200 rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-          <div class="p-5 border-b border-gray-200 flex justify-between items-center bg-gray-50">
-            <h2 class="text-xl font-bold text-gray-800 flex items-center gap-2">
-              <span class="material-symbols-rounded text-blue-500">domain</span>
-              {{selectedTenant().name}} Details
-            </h2>
-            <button (click)="closeViewModal()" class="text-gray-400 hover:text-gray-700 p-1.5 rounded-lg hover:bg-gray-200 transition-colors">
-              <span class="material-symbols-rounded">close</span>
-            </button>
+      <app-common-dialog
+        [visible]="!!selectedTenant()"
+        [title]="(selectedTenant()?.name || 'Tenant') + ' Details'"
+        eyebrow="Tenant Overview"
+        subtitle="Central tenant profile with subscription, verification, and access details."
+        maxWidth="3xl"
+        (closed)="closeViewModal()">
+        <div *ngIf="selectedTenant()" class="p-6 space-y-8 custom-scrollbar">
+          <div>
+            <h3 class="text-sm font-bold text-gray-700 uppercase tracking-wider mb-4 border-b border-gray-100 pb-2">Basic Information</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+              <div><span class="text-gray-500 block text-xs mb-1">Tenant ID</span><span class="text-gray-700 font-mono text-xs bg-gray-100 px-2 py-1 rounded">{{selectedTenant()?.id}}</span></div>
+              <div><span class="text-gray-500 block text-xs mb-1">Code</span><span class="text-gray-900 font-medium">{{selectedTenant()?.code}}</span></div>
+              <div><span class="text-gray-500 block text-xs mb-1">Status</span>
+                <span class="px-2.5 py-1 rounded border text-xs font-semibold inline-block"
+                      [class.bg-green-100]="selectedTenant()?.status === 'Active'" [class.border-green-200]="selectedTenant()?.status === 'Active'" [class.text-green-700]="selectedTenant()?.status === 'Active'"
+                      [class.bg-red-100]="selectedTenant()?.status === 'Inactive'" [class.border-red-200]="selectedTenant()?.status === 'Inactive'" [class.text-red-700]="selectedTenant()?.status === 'Inactive'"
+                      [class.bg-amber-100]="selectedTenant()?.status === 'Suspended'" [class.border-amber-200]="selectedTenant()?.status === 'Suspended'" [class.text-amber-700]="selectedTenant()?.status === 'Suspended'">
+                  {{selectedTenant()?.status}}
+                </span>
+              </div>
+              <div><span class="text-gray-500 block text-xs mb-1">Created On</span><span class="text-gray-800">{{selectedTenant()?.createdOn | date:'medium'}}</span></div>
+              <div><span class="text-gray-500 block text-xs mb-1">Created By</span><span class="text-gray-800">{{selectedTenant()?.createdByEmail || 'N/A'}}</span></div>
+              <div><span class="text-gray-500 block text-xs mb-1">Last Login At</span><span class="text-gray-800">{{selectedTenant()?.lastLoginAt ? (selectedTenant()?.lastLoginAt | date:'medium') : 'Never'}}</span></div>
+            </div>
           </div>
-          
-          <div class="p-6 overflow-y-auto space-y-8 flex-1 custom-scrollbar">
-            
-            <!-- Basic Info Grid -->
-            <div>
-              <h3 class="text-sm font-bold text-gray-700 uppercase tracking-wider mb-4 border-b border-gray-100 pb-2">Basic Information</h3>
-              <div class="grid grid-cols-2 gap-4 text-sm">
-                <div><span class="text-gray-500 block text-xs mb-1">Tenant ID</span><span class="text-gray-700 font-mono text-xs bg-gray-100 px-2 py-1 rounded">{{selectedTenant().id}}</span></div>
-                <div><span class="text-gray-500 block text-xs mb-1">Code</span><span class="text-gray-900 font-medium">{{selectedTenant().code}}</span></div>
-                <div><span class="text-gray-500 block text-xs mb-1">Status</span>
-                  <span class="px-2.5 py-1 rounded border text-xs font-semibold inline-block" 
-                        [class.bg-green-100]="selectedTenant().status === 'Active'" [class.border-green-200]="selectedTenant().status === 'Active'" [class.text-green-700]="selectedTenant().status === 'Active'"
-                        [class.bg-red-100]="selectedTenant().status === 'Inactive'" [class.border-red-200]="selectedTenant().status === 'Inactive'" [class.text-red-700]="selectedTenant().status === 'Inactive'"
-                        [class.bg-amber-100]="selectedTenant().status === 'Suspended'" [class.border-amber-200]="selectedTenant().status === 'Suspended'" [class.text-amber-700]="selectedTenant().status === 'Suspended'">
-                        {{selectedTenant().status}}
-                  </span>
-                </div>
-                <div><span class="text-gray-500 block text-xs mb-1">Created On</span><span class="text-gray-800">{{selectedTenant().createdOn | date:'medium'}}</span></div>
-                <div><span class="text-gray-500 block text-xs mb-1">Created By</span><span class="text-gray-800">{{selectedTenant().createdByEmail || 'N/A'}}</span></div>
-                <div><span class="text-gray-500 block text-xs mb-1">Last Login At</span><span class="text-gray-800">{{selectedTenant().lastLoginAt ? (selectedTenant().lastLoginAt | date:'medium') : 'Never'}}</span></div>
-              </div>
+
+          <div>
+            <h3 class="text-sm font-bold text-gray-700 uppercase tracking-wider mb-4 border-b border-gray-100 pb-2">Subscription Details</h3>
+            <div *ngIf="selectedTenant()?.subscription; else noSub" class="bg-gray-50 rounded-xl p-5 border border-gray-200 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm shadow-sm">
+              <div><span class="text-gray-500 block text-xs mb-1">Plan Name</span><span class="text-blue-600 font-bold bg-blue-50 px-2.5 py-1 rounded border border-blue-100">{{selectedTenant()?.subscription?.planName}}</span></div>
+              <div><span class="text-gray-500 block text-xs mb-1">Status</span><span class="text-gray-800 font-medium">{{selectedTenant()?.subscription?.status}}</span></div>
+              <div><span class="text-gray-500 block text-xs mb-1">Start Date</span><span class="text-gray-800">{{selectedTenant()?.subscription?.startDate | date:'mediumDate'}}</span></div>
+              <div><span class="text-gray-500 block text-xs mb-1">End Date</span><span class="text-gray-800">{{selectedTenant()?.subscription?.planEndOn | date:'mediumDate'}}</span></div>
+              <div><span class="text-gray-500 block text-xs mb-1">Auto Renew</span><span class="text-gray-800">{{selectedTenant()?.subscription?.autoRenew ? 'Yes' : 'No'}}</span></div>
             </div>
+            <ng-template #noSub><div class="bg-gray-50 text-gray-500 text-sm p-4 rounded-xl border border-gray-200 text-center">No active subscription found.</div></ng-template>
+          </div>
 
-            <!-- Subscription -->
-            <div>
-              <h3 class="text-sm font-bold text-gray-700 uppercase tracking-wider mb-4 border-b border-gray-100 pb-2">Subscription Details</h3>
-              <div *ngIf="selectedTenant().subscription; else noSub" class="bg-gray-50 rounded-xl p-5 border border-gray-200 grid grid-cols-2 gap-4 text-sm shadow-sm">
-                 <div><span class="text-gray-500 block text-xs mb-1">Plan Name</span><span class="text-blue-600 font-bold bg-blue-50 px-2.5 py-1 rounded border border-blue-100">{{selectedTenant().subscription.planName}}</span></div>
-                 <div><span class="text-gray-500 block text-xs mb-1">Status</span><span class="text-gray-800 font-medium">{{selectedTenant().subscription.status}}</span></div>
-                 <div><span class="text-gray-500 block text-xs mb-1">Start Date</span><span class="text-gray-800">{{selectedTenant().subscription.startDate | date:'mediumDate'}}</span></div>
-                 <div><span class="text-gray-500 block text-xs mb-1">End Date</span><span class="text-gray-800">{{selectedTenant().subscription.planEndOn | date:'mediumDate'}}</span></div>
-                 <div><span class="text-gray-500 block text-xs mb-1">Auto Renew</span><span class="text-gray-800">{{selectedTenant().subscription.autoRenew ? 'Yes' : 'No'}}</span></div>
-              </div>
-              <ng-template #noSub><div class="bg-gray-50 text-gray-500 text-sm p-4 rounded-xl border border-gray-200 text-center">No active subscription found.</div></ng-template>
+          <div>
+            <h3 class="text-sm font-bold text-gray-700 uppercase tracking-wider mb-4 border-b border-gray-100 pb-2">Verification Status</h3>
+            <div *ngIf="selectedTenant()?.verification; else noVerif" class="bg-gray-50 rounded-xl p-5 border border-gray-200 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm shadow-sm">
+              <div><span class="text-gray-500 block text-xs mb-1">Is Verified</span><span class="text-green-600 font-bold">{{selectedTenant()?.verification?.isVerified ? 'Yes' : 'No'}}</span></div>
+              <div><span class="text-gray-500 block text-xs mb-1">Level</span><span class="text-gray-800">{{selectedTenant()?.verification?.verificationLevel}}</span></div>
+              <div><span class="text-gray-500 block text-xs mb-1">Verified By</span><span class="text-gray-800">{{selectedTenant()?.verification?.verifiedByEmail || 'N/A'}}</span></div>
+              <div><span class="text-gray-500 block text-xs mb-1">Verified On</span><span class="text-gray-800">{{selectedTenant()?.verification?.verifiedOn | date:'medium'}}</span></div>
             </div>
+            <ng-template #noVerif><div class="bg-gray-50 text-gray-500 text-sm p-4 rounded-xl border border-gray-200 text-center">Tenant is unverified.</div></ng-template>
 
-            <!-- Verification -->
-            <div>
-              <h3 class="text-sm font-bold text-gray-700 uppercase tracking-wider mb-4 border-b border-gray-100 pb-2">Verification Status</h3>
-              <div *ngIf="selectedTenant().verification; else noVerif" class="bg-gray-50 rounded-xl p-5 border border-gray-200 grid grid-cols-2 gap-4 text-sm shadow-sm">
-                 <div><span class="text-gray-500 block text-xs mb-1">Is Verified</span><span class="text-green-600 font-bold">{{selectedTenant().verification.isVerified ? 'Yes' : 'No'}}</span></div>
-                 <div><span class="text-gray-500 block text-xs mb-1">Level</span><span class="text-gray-800">{{selectedTenant().verification.verificationLevel}}</span></div>
-                 <div><span class="text-gray-500 block text-xs mb-1">Verified By</span><span class="text-gray-800">{{selectedTenant().verification.verifiedByEmail || 'N/A'}}</span></div>
-                 <div><span class="text-gray-500 block text-xs mb-1">Verified On</span><span class="text-gray-800">{{selectedTenant().verification.verifiedOn | date:'medium'}}</span></div>
-              </div>
-              <ng-template #noVerif><div class="bg-gray-50 text-gray-500 text-sm p-4 rounded-xl border border-gray-200 text-center">Tenant is unverified.</div></ng-template>
-
-              <div class="mt-4 rounded-xl border border-purple-100 bg-purple-50 p-4 text-sm text-purple-700" *ngIf="!selectedTenant().isVerified">
-                Platform verification now runs through the reusable verification popup from the action button in the tenant list.
-              </div>
+            <div class="mt-4 rounded-xl border border-purple-100 bg-purple-50 p-4 text-sm text-purple-700" *ngIf="!selectedTenant()?.isVerified">
+              Platform verification now runs through the reusable verification popup from the action button in the tenant list.
             </div>
+          </div>
 
-            <!-- Users -->
-            <div>
-              <h3 class="text-sm font-bold text-gray-700 uppercase tracking-wider mb-4 border-b border-gray-100 pb-2 flex items-center justify-between">
-                 Users ({{selectedTenant().users?.length || 0}})
-              </h3>
-              <div *ngIf="selectedTenant().users?.length; else noUsers" class="space-y-3">
-                 <div *ngFor="let u of selectedTenant().users" class="bg-white p-4 border border-gray-200 rounded-xl shadow-sm hover:border-blue-200 transition-colors">
-                   <div class="flex justify-between items-start mb-3 border-b border-gray-50 pb-3">
-                     <div>
-                       <div class="text-gray-900 font-bold">{{u.email}}</div>
-                       <div class="text-xs text-blue-600 font-bold mt-1 uppercase tracking-widest">{{u.roleName}}</div>
-                     </div>
-                     <span class="text-xs px-2.5 py-1 font-semibold rounded border" [class.bg-green-50]="u.isActive" [class.border-green-200]="u.isActive" [class.text-green-700]="u.isActive" [class.bg-red-50]="!u.isActive" [class.border-red-200]="!u.isActive" [class.text-red-700]="!u.isActive">
-                       {{u.isActive ? 'Active' : 'Inactive'}}
-                     </span>
+          <div>
+            <h3 class="text-sm font-bold text-gray-700 uppercase tracking-wider mb-4 border-b border-gray-100 pb-2 flex items-center justify-between">
+               Users ({{selectedTenant()?.users?.length || 0}})
+            </h3>
+            <div *ngIf="selectedTenant()?.users?.length; else noUsers" class="space-y-3">
+               <div *ngFor="let u of selectedTenant()?.users" class="bg-white p-4 border border-gray-200 rounded-xl shadow-sm hover:border-blue-200 transition-colors">
+                 <div class="flex justify-between items-start mb-3 border-b border-gray-50 pb-3 gap-3">
+                   <div>
+                     <div class="text-gray-900 font-bold break-all">{{u.email}}</div>
+                     <div class="text-xs text-blue-600 font-bold mt-1 uppercase tracking-widest">{{u.roleName}}</div>
                    </div>
-                   <div class="text-[11px] font-medium text-gray-500 mt-3 flex flex-wrap gap-1.5">
-                     <span *ngFor="let p of u.permissions" class="bg-gray-50 text-gray-600 px-2 py-1 rounded border border-gray-200 shadow-sm">{{p}}</span>
-                   </div>
+                   <span class="text-xs px-2.5 py-1 font-semibold rounded border" [class.bg-green-50]="u.isActive" [class.border-green-200]="u.isActive" [class.text-green-700]="u.isActive" [class.bg-red-50]="!u.isActive" [class.border-red-200]="!u.isActive" [class.text-red-700]="!u.isActive">
+                     {{u.isActive ? 'Active' : 'Inactive'}}
+                   </span>
                  </div>
-              </div>
-              <ng-template #noUsers><div class="bg-gray-50 text-gray-500 text-sm p-4 rounded-xl border border-gray-200 text-center shadow-sm">No users associated with this tenant.</div></ng-template>
+                 <div class="text-[11px] font-medium text-gray-500 mt-3 flex flex-wrap gap-1.5">
+                   <span *ngFor="let p of u.permissions" class="bg-gray-50 text-gray-600 px-2 py-1 rounded border border-gray-200 shadow-sm">{{p}}</span>
+                 </div>
+               </div>
             </div>
-
+            <ng-template #noUsers><div class="bg-gray-50 text-gray-500 text-sm p-4 rounded-xl border border-gray-200 text-center shadow-sm">No users associated with this tenant.</div></ng-template>
           </div>
         </div>
-      </div>
-      <!-- Create Tenant Modal -->
-      <div *ngIf="showCreateModal()" class="fixed inset-0 z-[110] flex items-center justify-center p-4">
-        <div class="fixed inset-0 bg-gray-900/50 backdrop-blur-sm transition-opacity" (click)="closeCreateModal()"></div>
-        
-        <div class="relative bg-white border border-gray-200 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-          <div class="p-5 border-b border-gray-200 flex justify-between items-center bg-gray-50">
-            <h2 class="text-xl font-bold text-gray-800 flex items-center gap-2">
-              <span class="material-symbols-rounded text-blue-600">add_business</span>
-              Create New Tenant
-            </h2>
-            <button (click)="closeCreateModal()" class="text-gray-400 hover:text-gray-700 p-1.5 rounded-lg hover:bg-gray-200 transition-colors">
-              <span class="material-symbols-rounded">close</span>
+      </app-common-dialog>
+      <app-common-dialog
+        [visible]="showCreateModal()"
+        title="Create New Tenant"
+        eyebrow="Tenant Onboarding"
+        subtitle="Set up the tenant profile, admin account, and starter subscription."
+        maxWidth="3xl"
+        headerVariant="light"
+        (closed)="closeCreateModal()">
+        <form [formGroup]="createForm" (ngSubmit)="submitCreate()" class="flex flex-col">
+          <div class="p-6 space-y-5">
+            <div class="grid grid-cols-2 gap-5 text-left">
+              <div class="col-span-2 sm:col-span-1">
+                <label class="block text-sm font-semibold text-gray-700 mb-1">Company Name <span class="text-red-500">*</span></label>
+                <input type="text" formControlName="Name" placeholder="e.g. Agoda" class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all text-sm text-gray-900 placeholder-gray-400">
+              </div>
+
+              <div class="col-span-2 sm:col-span-1">
+                <label class="block text-sm font-semibold text-gray-700 mb-1">Tenant Code <span class="text-red-500">*</span></label>
+                <input type="text" formControlName="Code" placeholder="e.g. AGODA_123" class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all text-sm text-gray-900 placeholder-gray-400">
+              </div>
+
+              <div class="col-span-2 sm:col-span-1">
+                <label class="block text-sm font-semibold text-gray-700 mb-1">Admin Email <span class="text-red-500">*</span></label>
+                <input type="email" formControlName="AdminEmail" placeholder="admin@agoda.com" class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all text-sm text-gray-900 placeholder-gray-400">
+              </div>
+
+              <div class="col-span-2 sm:col-span-1">
+                <label class="block text-sm font-semibold text-gray-700 mb-1">Admin Password <span class="text-red-500">*</span></label>
+                <input type="password" formControlName="Password" placeholder="Minimum 4 characters" class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all text-sm text-gray-900 placeholder-gray-400">
+              </div>
+
+              <div class="col-span-2 sm:col-span-1">
+                <label class="block text-sm font-semibold text-gray-700 mb-1">Subscription Plan <span class="text-red-500">*</span></label>
+                <select formControlName="PlanId" class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all text-sm text-gray-900 disabled:opacity-50">
+                  <option value="" disabled>Select a plan...</option>
+                  <option *ngFor="let plan of plans()" [value]="plan.id">{{plan.name}} - $ {{plan.priceMonthly}}/mo</option>
+                </select>
+              </div>
+
+              <div class="col-span-2 sm:col-span-1">
+                <label class="block text-sm font-semibold text-gray-700 mb-1">Initial Status</label>
+                <select formControlName="StatusId" class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all text-sm text-gray-900">
+                  <option [ngValue]="1">Active</option>
+                  <option [ngValue]="2">Suspended</option>
+                  <option [ngValue]="3">Inactive</option>
+                </select>
+              </div>
+
+              <div class="col-span-2 mt-2">
+                <label class="flex items-center gap-3 cursor-pointer p-4 bg-gray-50 border border-gray-200 rounded-xl hover:bg-gray-100 transition-colors">
+                  <div class="relative">
+                    <input type="checkbox" formControlName="IsActive" class="sr-only peer">
+                    <div class="w-11 h-6 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                  </div>
+                  <span class="text-sm font-semibold text-gray-800">Set as immediately active</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-4 border-t border-gray-200 bg-gray-50 flex justify-end gap-3 text-right">
+            <button type="button" (click)="closeCreateModal()" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+              Cancel
+            </button>
+            <button type="submit" [disabled]="createLoading() || createForm.invalid" class="flex items-center gap-2 px-5 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-sm shadow-blue-500/20">
+              <span *ngIf="createLoading()" class="material-symbols-rounded animate-spin text-sm">refresh</span>
+              {{createLoading() ? 'Creating...' : 'Create Tenant'}}
             </button>
           </div>
-          
-          <form [formGroup]="createForm" (ngSubmit)="submitCreate()" class="flex-1 flex flex-col overflow-hidden">
-            <div class="p-6 overflow-y-auto space-y-5 flex-1 custom-scrollbar">
-              
-              <div class="grid grid-cols-2 gap-5 text-left">
-                <!-- Name -->
-                <div class="col-span-2 sm:col-span-1">
-                  <label class="block text-sm font-semibold text-gray-700 mb-1">Company Name <span class="text-red-500">*</span></label>
-                  <input type="text" formControlName="Name" placeholder="e.g. Agoda" class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all text-sm text-gray-900 placeholder-gray-400">
-                </div>
-
-                <!-- Code -->
-                <div class="col-span-2 sm:col-span-1">
-                  <label class="block text-sm font-semibold text-gray-700 mb-1">Tenant Code <span class="text-red-500">*</span></label>
-                  <input type="text" formControlName="Code" placeholder="e.g. AGODA_123" class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all text-sm text-gray-900 placeholder-gray-400">
-                </div>
-
-                <!-- Admin Email -->
-                <div class="col-span-2 sm:col-span-1">
-                  <label class="block text-sm font-semibold text-gray-700 mb-1">Admin Email <span class="text-red-500">*</span></label>
-                  <input type="email" formControlName="AdminEmail" placeholder="admin@agoda.com" class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all text-sm text-gray-900 placeholder-gray-400">
-                </div>
-
-                <!-- Password -->
-                <div class="col-span-2 sm:col-span-1">
-                  <label class="block text-sm font-semibold text-gray-700 mb-1">Admin Password <span class="text-red-500">*</span></label>
-                  <input type="password" formControlName="Password" placeholder="Minimum 4 characters" class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all text-sm text-gray-900 placeholder-gray-400">
-                </div>
-
-                <!-- Plan -->
-                <div class="col-span-2 sm:col-span-1">
-                  <label class="block text-sm font-semibold text-gray-700 mb-1">Subscription Plan <span class="text-red-500">*</span></label>
-                  <select formControlName="PlanId" class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all text-sm text-gray-900 disabled:opacity-50">
-                    <option value="" disabled selected>Select a plan...</option>
-                    <option *ngFor="let plan of plans()" [value]="plan.id">{{plan.name}} - $ {{plan.priceMonthly}}/mo</option>
-                  </select>
-                </div>
-
-                <!-- Status -->
-                <div class="col-span-2 sm:col-span-1">
-                  <label class="block text-sm font-semibold text-gray-700 mb-1">Initial Status</label>
-                  <select formControlName="StatusId" class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all text-sm text-gray-900">
-                    <option [ngValue]="1">Active</option>
-                    <option [ngValue]="2">Suspended</option>
-                    <option [ngValue]="3">Inactive</option>
-                  </select>
-                </div>
-
-                <!-- Is Active -->
-                <div class="col-span-2 mt-2">
-                   <label class="flex items-center gap-3 cursor-pointer p-4 bg-gray-50 border border-gray-200 rounded-xl hover:bg-gray-100 transition-colors">
-                     <div class="relative">
-                       <input type="checkbox" formControlName="IsActive" class="sr-only peer">
-                       <div class="w-11 h-6 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
-                     </div>
-                     <span class="text-sm font-semibold text-gray-800">Set as immediately active</span>
-                   </label>
-                </div>
-
-              </div>
-            </div>
-            
-            <div class="p-4 border-t border-gray-200 bg-gray-50 flex justify-end gap-3 text-right">
-              <button type="button" (click)="closeCreateModal()" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
-                Cancel
-              </button>
-              <button type="submit" [disabled]="createLoading() || createForm.invalid" class="flex items-center gap-2 px-5 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-sm shadow-blue-500/20">
-                <span *ngIf="createLoading()" class="material-symbols-rounded animate-spin text-sm">refresh</span>
-                {{createLoading() ? 'Creating...' : 'Create Tenant'}}
-              </button>
-            </div>
-          </form>
-        </div>
-      </div>
+        </form>
+      </app-common-dialog>
 
       <!-- Delete Confirm Dialog -->
       <app-confirm-dialog
@@ -323,7 +290,7 @@ export class Tenants implements OnInit {
   private store = inject(Store);
   toast = inject(ToastService);
   fb = inject(FormBuilder);
-  
+
   loading = this.store.selectSignal(selectTenantsLoading);
   mutationLoading = this.store.selectSignal(selectTenantsMutationLoading);
   tenants = this.store.selectSignal(selectAllTenants);
@@ -405,7 +372,7 @@ export class Tenants implements OnInit {
     }
 
     const formValues = this.createForm.value;
-    
+
     // Create multipart/form-data
     const formData = new FormData();
     formData.append('Name', formValues.Name);

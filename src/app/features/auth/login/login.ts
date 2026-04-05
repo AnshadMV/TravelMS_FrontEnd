@@ -1,5 +1,5 @@
 import { isPlatformBrowser } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, OnInit, PLATFORM_ID, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, OnInit, PLATFORM_ID, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -23,14 +23,11 @@ type BrowserCredential = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="login-container min-h-screen w-full flex bg-slate-50 relative overflow-hidden font-sans">
-      
-      <!-- Left Side: Dynamic Background -->
       <div class="hidden lg:flex w-1/2 relative p-12 items-center justify-center overflow-hidden bg-indigo-950">
         <div class="absolute inset-0 w-full h-full overflow-hidden">
-           <!-- Animated CSS shapes -->
-           <div class="absolute top-[-10%] left-[-10%] w-[40vw] h-[40vw] rounded-full bg-indigo-600/30 blur-[100px] animate-pulse-slow"></div>
-           <div class="absolute bottom-[-10%] right-[-10%] w-[50vw] h-[50vw] rounded-full bg-blue-600/20 blur-[120px] animate-blob"></div>
-           <div class="absolute top-[20%] right-[10%] w-[30vw] h-[30vw] rounded-full bg-purple-400/20 blur-[80px] animate-blob animation-delay-2000"></div>
+          <div class="absolute top-[-10%] left-[-10%] w-[40vw] h-[40vw] rounded-full bg-indigo-600/30 blur-[100px] animate-pulse-slow"></div>
+          <div class="absolute bottom-[-10%] right-[-10%] w-[50vw] h-[50vw] rounded-full bg-blue-600/20 blur-[120px] animate-blob"></div>
+          <div class="absolute top-[20%] right-[10%] w-[30vw] h-[30vw] rounded-full bg-purple-400/20 blur-[80px] animate-blob animation-delay-2000"></div>
         </div>
         
         <div class="relative z-10 w-full max-w-lg text-white">
@@ -41,7 +38,6 @@ type BrowserCredential = {
           <h1 class="text-5xl lg:text-6xl font-extrabold tracking-tight mb-6 leading-[1.1]">Elevate your <br/><span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-300">business travel</span> experience.</h1>
           <p class="text-lg text-indigo-200/80 mb-12 max-w-md leading-relaxed font-light">Streamline bookings, manage corporate policies, and track expenses effortlessly with our next-generation platform.</p>
           
-          <!-- Testimonials -->
           <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4 bg-white/5 border border-white/10 p-5 rounded-2xl backdrop-blur-sm w-max shadow-xl">
             <div class="flex -space-x-3">
               <div class="w-10 h-10 rounded-full border-2 border-indigo-950 bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center text-xs font-bold shadow-lg">AM</div>
@@ -54,20 +50,16 @@ type BrowserCredential = {
             </div>
           </div>
         </div>
-        <!-- Mesh gradient overlay -->
         <div class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0IiBoZWlnaHQ9IjQiPgo8cmVjdCB3aWR0aD0iNCIgaGVpZ2h0PSI0IiBmaWxsPSIjZmZmIiBmaWxsLW9wYWNpdHk9IjAuMDUiLz4KPC9zdmc+')] opacity-20 mix-blend-overlay pointer-events-none"></div>
       </div>
     
-      <!-- Right Side: Login Form -->
       <div class="w-full lg:w-1/2 flex items-center justify-center p-8 sm:p-12 relative z-10 bg-white">
-        <!-- Mobile background shapes -->
         <div class="flex lg:hidden absolute top-0 left-0 w-full h-full overflow-hidden z-[-1] bg-slate-50">
-           <div class="absolute top-[-20%] left-[-10%] w-[60vw] h-[60vw] rounded-full bg-blue-100/50 blur-[80px]"></div>
-           <div class="absolute bottom-[-10%] right-[-10%] w-[50vw] h-[50vw] rounded-full bg-purple-100/40 blur-[80px]"></div>
+          <div class="absolute top-[-20%] left-[-10%] w-[60vw] h-[60vw] rounded-full bg-blue-100/50 blur-[80px]"></div>
+          <div class="absolute bottom-[-10%] right-[-10%] w-[50vw] h-[50vw] rounded-full bg-purple-100/40 blur-[80px]"></div>
         </div>
     
         <div class="w-full max-w-md">
-          <!-- Logo for mobile -->
           <div class="lg:hidden flex items-center gap-3 mb-10">
             <div class="w-10 h-10 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-xl flex items-center justify-center shadow-lg shadow-blue-500/30">
               <span class="material-symbols-rounded text-white text-xl">flight_takeoff</span>
@@ -81,7 +73,6 @@ type BrowserCredential = {
           </div>
           
           <form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-6" autocomplete="on" method="post">
-            <!-- Error Message -->
             <div *ngIf="errorMsg()" class="p-4 bg-red-50 text-red-600 border border-red-100 rounded-xl text-sm flex items-start gap-3 animate-fade-in shadow-sm">
               <span class="material-symbols-rounded text-red-500 text-xl">error</span>
               <span class="pt-0.5">{{ errorMsg() }}</span>
@@ -92,8 +83,8 @@ type BrowserCredential = {
               <div class="relative group">
                 <span class="material-symbols-rounded absolute left-4 w-5 h-5 flex items-center justify-center top-1/2 -translate-y-1/2 text-[22px] transition-colors group-focus-within:text-blue-600 text-slate-400">mail</span>
                 <input id="login-email" name="username" type="email" formControlName="email" autocomplete="username email" autocapitalize="none" spellcheck="false"
-                       class="w-full pl-12 pr-4 py-3.5 bg-slate-50 hover:bg-slate-100 focus:bg-white border border-slate-200 rounded-xl focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all text-slate-800 font-medium placeholder:text-slate-400 placeholder:font-normal shadow-sm" 
-                       placeholder="name@company.com" />
+                       class="w-full pl-12 pr-4 py-3.5 bg-slate-50 hover:bg-slate-100 focus:bg-white border border-slate-200 rounded-xl focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all text-slate-800 font-medium placeholder:text-slate-400 placeholder:font-normal shadow-sm"
+                       placeholder="yourEmail@gmail.com" />
               </div>
             </div>
             
@@ -104,9 +95,16 @@ type BrowserCredential = {
               </div>
               <div class="relative group">
                 <span class="material-symbols-rounded absolute left-4 w-5 h-5 flex items-center justify-center top-1/2 -translate-y-1/2 text-[22px] transition-colors group-focus-within:text-blue-600 text-slate-400">lock</span>
-                <input id="login-password" name="password" type="password" formControlName="password" autocomplete="current-password"
-                       class="w-full pl-12 pr-4 py-3.5 bg-slate-50 hover:bg-slate-100 focus:bg-white border border-slate-200 rounded-xl focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all text-slate-800 font-medium placeholder:text-slate-400 placeholder:font-normal shadow-sm" 
-                       placeholder="••••••••" />
+                <input id="login-password" name="password" [type]="showPassword() ? 'text' : 'password'" formControlName="password" autocomplete="current-password"
+                       class="w-full pl-12 pr-12 py-3.5 bg-slate-50 hover:bg-slate-100 focus:bg-white border border-slate-200 rounded-xl focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all text-slate-800 font-medium placeholder:text-slate-400 placeholder:font-normal shadow-sm"
+                       placeholder="••••••••••••" />
+                <button type="button"
+                        (click)="togglePasswordVisibility()"
+                        class="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+                        [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+                        [attr.aria-pressed]="showPassword()">
+                  <span class="material-symbols-rounded text-[20px]">{{ showPassword() ? 'visibility_off' : 'visibility' }}</span>
+                </button>
               </div>
             </div>
 
@@ -119,13 +117,13 @@ type BrowserCredential = {
             </div>
             
             <div class="pt-2">
-              <button type="submit" [disabled]="form.invalid || busy()" 
+              <button type="submit" [disabled]="form.invalid || busy()"
                       class="relative w-full flex justify-center py-3.5 px-4 border border-transparent rounded-xl shadow-lg shadow-blue-500/30 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-500/50 disabled:opacity-60 disabled:shadow-none disabled:cursor-not-allowed transition-all hover:scale-[1.02] active:scale-[0.98] overflow-hidden group">
                 <div class="absolute inset-0 w-full h-full bg-white/20 -translate-x-full group-hover:animate-shimmer"></div>
                 <div class="flex items-center">
-                  <span *ngIf="loading()" class="material-symbols-rounded animate-spin mr-2">progress_activity</span>
-                  <span *ngIf="!loading()">Sign In to Dashboard</span>
-                  <span *ngIf="loading()">Signing In...</span>
+                  <span *ngIf="submitLoading()" class="material-symbols-rounded animate-spin mr-2">progress_activity</span>
+                  <span *ngIf="!submitLoading()">Sign In to Dashboard</span>
+                  <span *ngIf="submitLoading()">Signing In...</span>
                 </div>
               </button>
             </div>
@@ -207,8 +205,29 @@ export class Login implements OnInit {
   errorMsg = this.store.selectSignal(selectAuthError);
   isAuthenticated = this.store.selectSignal(selectIsAuthenticated);
   defaultRoute = this.store.selectSignal(selectDefaultRoute);
+  submitLoading = signal(false);
+  submitRequestObserved = signal(false);
   googleLoading = signal(false);
-  busy = computed(() => this.loading() || this.googleLoading());
+  showPassword = signal(false);
+  busy = computed(() => this.submitLoading() || this.googleLoading());
+
+  constructor() {
+    effect(() => {
+      if (!this.submitLoading()) {
+        this.submitRequestObserved.set(false);
+        return;
+      }
+
+      if (this.loading()) {
+        this.submitRequestObserved.set(true);
+        return;
+      }
+
+      if (this.submitRequestObserved()) {
+        this.submitLoading.set(false);
+      }
+    });
+  }
 
   ngOnInit() {
     if (this.isAuthenticated()) {
@@ -229,6 +248,7 @@ export class Login implements OnInit {
   onSubmit() {
     if (this.form.invalid) return;
     this.store.dispatch(AuthActions.clearError());
+    this.submitLoading.set(true);
 
     const { email, password, rememberMe } = this.form.getRawValue();
     const normalizedEmail = (email || '').trim();
@@ -268,6 +288,10 @@ export class Login implements OnInit {
           this.store.dispatch(AuthActions.loginFailure({ error }));
         }
       });
+  }
+
+  togglePasswordVisibility() {
+    this.showPassword.update(value => !value);
   }
 
   private toFrontendGoogleCallbackUrl(redirectUrl: string): string {
@@ -334,7 +358,6 @@ export class Login implements OnInit {
         rememberMe: true
       });
     } catch {
-      // Ignore unsupported or blocked browser credential prompts.
     }
   }
 
@@ -362,7 +385,6 @@ export class Login implements OnInit {
 
       await navigator.credentials.store(credential);
     } catch {
-      // Ignore if the browser declines to store credentials.
     }
   }
 }

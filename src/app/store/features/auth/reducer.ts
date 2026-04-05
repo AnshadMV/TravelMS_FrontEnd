@@ -1,4 +1,5 @@
 import { createFeature, createReducer, on } from '@ngrx/store';
+import { getApiErrorMessage } from '../../../core/utils/api-error.utils';
 import { AuthActions } from './actions';
 import { initialAuthState } from './state';
 
@@ -23,14 +24,14 @@ export const authFeature = createFeature({
       user: null,
       loading: false,
       initialized: true,
-      error: suppressError ? null : error?.error?.message || error?.message || 'Unable to load session.'
+      error: suppressError ? null : getApiErrorMessage(error, 'Unable to load session.')
     })),
     on(AuthActions.loginFailure, (state, { error }) => ({
       ...state,
       user: null,
       loading: false,
       initialized: true,
-      error: error?.error?.message || error?.message || 'Login failed.'
+      error: getApiErrorMessage(error, 'Login failed.')
     })),
     on(AuthActions.logout, state => ({
       ...state,
