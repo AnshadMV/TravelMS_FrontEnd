@@ -91,7 +91,7 @@ type BrowserCredential = {
             <div class="space-y-1.5 focus-within:text-blue-600 text-slate-600 transition-colors">
               <div class="flex items-center justify-between mb-2">
                 <label for="login-password" class="block text-sm font-semibold">Password</label>
-                <a href="#" class="text-sm font-semibold text-blue-600 hover:text-blue-700 transition-colors">Forgot password?</a>
+                <a href="" class="text-sm font-semibold text-blue-600 hover:text-blue-700 transition-colors">Forgot password?</a>
               </div>
               <div class="relative group">
                 <span class="material-symbols-rounded absolute left-4 w-5 h-5 flex items-center justify-center top-1/2 -translate-y-1/2 text-[22px] transition-colors group-focus-within:text-blue-600 text-slate-400">lock</span>
