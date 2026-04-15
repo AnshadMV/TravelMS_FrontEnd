@@ -22,10 +22,17 @@ import { StatusBadge } from '../../shared/components/common/status-badge';
           <p class="text-slate-400 mt-1">Manage custom roles for tenant {{tenantId}}</p>
         </div>
         <div class="flex gap-3">
-          <button class="bg-amber-600 hover:bg-amber-500 text-white px-4 py-2 rounded-lg font-medium shadow-lg shadow-amber-500/20 transition-all flex items-center gap-2">
+          <button
+            type="button"
+            (click)="showGlobalAssignUnavailable()"
+            class="bg-amber-600 hover:bg-amber-500 text-white px-4 py-2 rounded-lg font-medium shadow-lg shadow-amber-500/20 transition-all flex items-center gap-2">
             <span class="material-symbols-rounded">public</span> Global Assign
           </button>
         </div>
+      </div>
+
+      <div class="rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-100">
+        This page currently loads tenant role permissions, but update actions are not wired to a backend mutation endpoint in this frontend yet.
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -86,7 +93,12 @@ import { StatusBadge } from '../../shared/components/common/status-badge';
                     <div class="font-mono text-xs text-white">{{p.code}}</div>
                     <div class="text-[10px] text-slate-500">{{p.controllerName}}.{{p.actionName}}()</div>
                   </div>
-                  <button class="text-slate-500 hover:text-red-400 opacity-0 group-hover:opacity-100 transition-all"><span class="material-symbols-rounded text-sm relative top-1">remove_circle</span></button>
+                  <button
+                    type="button"
+                    (click)="showRolePermissionUpdateUnavailable()"
+                    class="text-slate-500 hover:text-red-400 opacity-0 group-hover:opacity-100 transition-all">
+                    <span class="material-symbols-rounded text-sm relative top-1">remove_circle</span>
+                  </button>
                 </div>
               </div>
             </div>
@@ -105,13 +117,23 @@ import { StatusBadge } from '../../shared/components/common/status-badge';
                     <div class="font-mono text-xs text-white">{{p.code}}</div>
                     <div class="text-[10px] text-slate-500">{{p.controllerName}}.{{p.actionName}}()</div>
                   </div>
-                  <button class="text-slate-500 hover:text-green-400 opacity-0 group-hover:opacity-100 transition-all"><span class="material-symbols-rounded text-sm relative top-1">add_circle</span></button>
+                  <button
+                    type="button"
+                    (click)="showRolePermissionUpdateUnavailable()"
+                    class="text-slate-500 hover:text-green-400 opacity-0 group-hover:opacity-100 transition-all">
+                    <span class="material-symbols-rounded text-sm relative top-1">add_circle</span>
+                  </button>
                 </div>
               </div>
             </div>
           </div>
           <div class="p-4 border-t border-navy-800 bg-navy-900/80 flex justify-end gap-3 backdrop-blur-md">
-            <button class="px-6 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg font-medium transition-colors">Save Changes</button>
+            <button
+              type="button"
+              (click)="showSaveUnavailable()"
+              class="px-6 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg font-medium transition-colors">
+              Save Changes
+            </button>
           </div>
         </div>
       </div>
@@ -183,5 +205,17 @@ export class RolePermissions implements OnInit {
       },
       error: () => this.loadingPerms.set(false)
     });
+  }
+
+  showGlobalAssignUnavailable() {
+    this.toast.error('Not available', 'Global Assign is not wired to a tenant-role update API in this frontend yet.');
+  }
+
+  showRolePermissionUpdateUnavailable() {
+    this.toast.error('Not available', 'Add/remove actions are not connected to a tenant-role permission update endpoint yet.');
+  }
+
+  showSaveUnavailable() {
+    this.toast.error('Not available', 'Save Changes has no backend mutation endpoint wired in this frontend yet.');
   }
 }

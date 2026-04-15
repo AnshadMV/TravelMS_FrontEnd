@@ -1,9 +1,9 @@
 import { createEntityAdapter } from '@ngrx/entity';
 import { createFeature, createReducer, on } from '@ngrx/store';
 import { PermissionsActions } from './actions';
-import { PermissionsState } from './state';
+import { Permission, PermissionsState } from './state';
 
-export const permissionsAdapter = createEntityAdapter<any>({
+export const permissionsAdapter = createEntityAdapter<Permission>({
   selectId: permission => permission.id
 });
 
@@ -19,23 +19,38 @@ export const permissionsFeature = createFeature({
     initialState,
     on(PermissionsActions.loadPermissions, state => ({ ...state, loading: true, error: null })),
     on(PermissionsActions.loadPermissionsSuccess, (state, { permissions }) =>
-      permissionsAdapter.setAll(permissions, { ...state, loading: false })
+      permissionsAdapter.setAll(permissions, { ...state, loading: false, error: null })
     ),
     on(PermissionsActions.loadPermissionsFailure, (state, { error }) => ({
       ...state,
       loading: false,
       error: error?.error?.message || error?.message || 'Unable to load permissions.'
     })),
-    on(PermissionsActions.togglePermissionActive, PermissionsActions.deletePermission, state => ({
+    on(
+      PermissionsActions.createPermission,
+      PermissionsActions.updatePermission,
+      PermissionsActions.togglePermission,
+      PermissionsActions.deletePermission,
+      state => ({
       ...state,
       mutationLoading: true,
       error: null
     })),
-    on(PermissionsActions.togglePermissionActiveSuccess, PermissionsActions.deletePermissionSuccess, state => ({
+    on(
+      PermissionsActions.createPermissionSuccess,
+      PermissionsActions.updatePermissionSuccess,
+      PermissionsActions.togglePermissionSuccess,
+      PermissionsActions.deletePermissionSuccess,
+      state => ({
       ...state,
       mutationLoading: false
     })),
-    on(PermissionsActions.togglePermissionActiveFailure, PermissionsActions.deletePermissionFailure, (state, { error }) => ({
+    on(
+      PermissionsActions.createPermissionFailure,
+      PermissionsActions.updatePermissionFailure,
+      PermissionsActions.togglePermissionFailure,
+      PermissionsActions.deletePermissionFailure,
+      (state, { error }) => ({
       ...state,
       mutationLoading: false,
       error: error?.error?.message || error?.message || 'Permission mutation failed.'

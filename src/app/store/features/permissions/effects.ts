@@ -1,9 +1,11 @@
 import { Injectable, inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { ApiService } from '../../../core/services/api.service';
+import { getApiErrorMessage } from '../../../core/utils/api-error.utils';
 import { ToastService } from '../../../shared/services/toast.service';
 import { catchError, exhaustMap, map, of, switchMap, tap } from 'rxjs';
 import { PermissionsActions } from './actions';
+import { Permission } from './state';
 
 @Injectable()
 export class PermissionsEffects {
@@ -16,20 +18,44 @@ export class PermissionsEffects {
       ofType(PermissionsActions.loadPermissions),
       exhaustMap(() =>
         this.api.get<any[]>('/api/platform/permissions/getAll').pipe(
-          map(response => PermissionsActions.loadPermissionsSuccess({ permissions: response.data || [] })),
+          map(response => PermissionsActions.loadPermissionsSuccess({ permissions: (response.data || []).map(permission => normalizePermission(permission)) })),
           catchError(error => of(PermissionsActions.loadPermissionsFailure({ error })))
         )
       )
     )
   );
 
-  togglePermissionActive$ = createEffect(() =>
+  createPermission$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(PermissionsActions.togglePermissionActive),
+      ofType(PermissionsActions.createPermission),
+      exhaustMap(({ payload }) =>
+        this.api.post<string>('/api/platform/permissions/create', payload).pipe(
+          map(response => PermissionsActions.createPermissionSuccess({ message: response.message, id: response.data })),
+          catchError(error => of(PermissionsActions.createPermissionFailure({ error })))
+        )
+      )
+    )
+  );
+
+  updatePermission$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(PermissionsActions.updatePermission),
+      exhaustMap(({ permissionId, payload }) =>
+        this.api.patch(`/api/platform/permissions/${permissionId}/update`, payload).pipe(
+          map(response => PermissionsActions.updatePermissionSuccess({ message: response.message })),
+          catchError(error => of(PermissionsActions.updatePermissionFailure({ error })))
+        )
+      )
+    )
+  );
+
+  togglePermission$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(PermissionsActions.togglePermission),
       exhaustMap(({ permissionId }) =>
-        this.api.put(`/api/platform/permissions/${permissionId}/toggle-active`, {}).pipe(
-          map(response => PermissionsActions.togglePermissionActiveSuccess({ message: response.message })),
-          catchError(error => of(PermissionsActions.togglePermissionActiveFailure({ error })))
+        this.api.put(`/api/platform/permissions/${permissionId}/toggle`, {}).pipe(
+          map(response => PermissionsActions.togglePermissionSuccess({ message: response.message })),
+          catchError(error => of(PermissionsActions.togglePermissionFailure({ error })))
         )
       )
     )
@@ -49,7 +75,12 @@ export class PermissionsEffects {
 
   reloadPermissionsAfterMutation$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(PermissionsActions.togglePermissionActiveSuccess, PermissionsActions.deletePermissionSuccess),
+      ofType(
+        PermissionsActions.createPermissionSuccess,
+        PermissionsActions.updatePermissionSuccess,
+        PermissionsActions.togglePermissionSuccess,
+        PermissionsActions.deletePermissionSuccess
+      ),
       switchMap(() => [PermissionsActions.loadPermissions({ force: true })])
     )
   );
@@ -57,7 +88,12 @@ export class PermissionsEffects {
   successToasts$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(PermissionsActions.togglePermissionActiveSuccess, PermissionsActions.deletePermissionSuccess),
+        ofType(
+          PermissionsActions.createPermissionSuccess,
+          PermissionsActions.updatePermissionSuccess,
+          PermissionsActions.togglePermissionSuccess,
+          PermissionsActions.deletePermissionSuccess
+        ),
         tap(({ message }) => {
           this.toast.success('Success', message || 'Permission request completed.');
         })
@@ -70,13 +106,29 @@ export class PermissionsEffects {
       this.actions$.pipe(
         ofType(
           PermissionsActions.loadPermissionsFailure,
-          PermissionsActions.togglePermissionActiveFailure,
+          PermissionsActions.createPermissionFailure,
+          PermissionsActions.updatePermissionFailure,
+          PermissionsActions.togglePermissionFailure,
           PermissionsActions.deletePermissionFailure
         ),
         tap(({ error }) => {
-          this.toast.error('Error', error?.error?.message || error?.message || 'Permission request failed.');
+          this.toast.error('Error', getApiErrorMessage(error, 'Permission request failed.'));
         })
       ),
     { dispatch: false }
   );
+}
+
+function normalizePermission(permission: any): Permission {
+  return {
+    ...permission,
+    id: permission?.id || permission?.permissionId || permission?.code,
+    code: permission?.code || '',
+    description: permission?.description || '',
+    controllerName: permission?.controllerName || '',
+    actionName: permission?.actionName || '',
+    httpMethod: String(permission?.httpMethod || '').toUpperCase(),
+    isActive: permission?.isActive ?? permission?.active ?? true,
+    assignedRolesCount: Number(permission?.assignedRolesCount ?? permission?.roleCount ?? permission?.rolesCount ?? 0)
+  };
 }

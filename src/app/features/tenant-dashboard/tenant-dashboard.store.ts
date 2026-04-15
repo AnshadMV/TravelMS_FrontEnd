@@ -41,6 +41,13 @@ export interface TenantRole {
   permissions: string[];
 }
 
+export interface TenantRoleOverviewItem {
+  roleName: string;
+  permissions: string[];
+  permissionCount: number;
+  isPrimary: boolean;
+}
+
 export interface TenantProfile {
   userId: string;
   tenantId: string;
@@ -116,6 +123,18 @@ export class TenantDashboardStore {
 
   permissions = this.store.selectSignal(selectTenantPermissions);
   primaryRole = computed(() => this.profile()?.roles?.[0]?.roleName || 'Tenant User');
+  roleOverview = computed<TenantRoleOverviewItem[]>(() =>
+    (this.profile()?.roles || []).map((role, index) => {
+      const permissions = Array.isArray(role?.permissions) ? role.permissions : [];
+
+      return {
+        roleName: role?.roleName || `Role ${index + 1}`,
+        permissions,
+        permissionCount: permissions.length,
+        isPrimary: index === 0
+      };
+    })
+  );
   activeStaffList = this.store.selectSignal(selectTenantActiveStaffList) as () => StaffMember[];
   guideCount = computed(() => this.guides().length);
   travelerCount = computed(() => this.travelers().length);

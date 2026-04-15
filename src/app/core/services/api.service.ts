@@ -26,7 +26,16 @@ export class ApiService {
         return this.http.patch<ApiResponse<T>>(`${environment.apiUrl}${endpoint}`, body);
     }
 
-    delete<T>(endpoint: string, body?: any): Observable<ApiResponse<T>> {
-        return this.http.delete<ApiResponse<T>>(`${environment.apiUrl}${endpoint}`, { body });
+    delete<T>(endpoint: string, options?: any): Observable<ApiResponse<T>> {
+        const requestOptions =
+            options && (options.body !== undefined || options.params !== undefined || options.headers !== undefined)
+                ? options
+                : { body: options };
+
+        return this.http.request('DELETE', `${environment.apiUrl}${endpoint}`, {
+            ...requestOptions,
+            observe: 'body',
+            responseType: 'json'
+        }) as unknown as Observable<ApiResponse<T>>;
     }
 }
