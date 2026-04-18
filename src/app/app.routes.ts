@@ -9,14 +9,7 @@ export const routes: Routes = [
         path: 'tenant-dashboard',
         loadComponent: () => import('./features/tenant-dashboard/tenant-dashboard-layout').then(m => m.TenantDashboardLayout),
         canActivate: [authGuard],
-        children: [
-            { path: '', loadComponent: () => import('./features/tenant-dashboard/tenant-dashboard').then(m => m.TenantDashboard) },
-            { path: 'staff-workspace', loadComponent: () => import('./features/tenant-dashboard/tenant-staff-page').then(m => m.TenantStaffPage) },
-            { path: 'verification-center', loadComponent: () => import('./features/tenant-dashboard/tenant-verification-page').then(m => m.TenantVerificationPage) },
-            { path: 'permission-summary', loadComponent: () => import('./features/tenant-dashboard/tenant-permission-page').then(m => m.TenantPermissionPage) },
-            { path: 'settings', loadComponent: () => import('./features/tenant-dashboard/tenant-settings-page').then(m => m.TenantSettingsPage) },
-            { path: '**', redirectTo: '' }
-        ]
+        children: []
     },
     {
         path: '',

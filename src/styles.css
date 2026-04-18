@@ -26,7 +26,47 @@ app-root {
 .tenant-app {
   font-family: var(--tenant-font-sans);
   color: var(--tenant-text);
-  font-size: 0.95rem;
+  font-size: 0.9rem;
+}
+
+.tenant-app .text-xs {
+  font-size: 0.68rem;
+  line-height: 0.95rem;
+}
+
+.tenant-app .text-sm {
+  font-size: 0.8rem;
+  line-height: 1.15rem;
+}
+
+.tenant-app .text-base {
+  font-size: 0.9rem;
+  line-height: 1.35rem;
+}
+
+.tenant-app .text-lg {
+  font-size: 1rem;
+  line-height: 1.45rem;
+}
+
+.tenant-app .text-xl {
+  font-size: 1.1rem;
+  line-height: 1.55rem;
+}
+
+.tenant-app .text-2xl {
+  font-size: 1.3rem;
+  line-height: 1.7rem;
+}
+
+.tenant-app .text-3xl {
+  font-size: 1.55rem;
+  line-height: 2rem;
+}
+
+.tenant-app .text-4xl {
+  font-size: 1.9rem;
+  line-height: 2.2rem;
 }
 
 .tenant-theme-sky {
