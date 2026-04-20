@@ -1,6 +1,6 @@
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { ChangeDetectionStrategy, Component, PLATFORM_ID, computed, effect, inject, signal } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { AuthActions } from '../../store/features/auth/actions';
 import { selectAuthRoleNames, selectAuthUser, selectIsTenantUser } from '../../store/features/auth/selectors';
@@ -13,16 +13,25 @@ const TENANT_THEME_KEY = 'travelms.tenant.theme';
 const TENANT_UI_SCALE_KEY = 'travelms.tenant.uiScale';
 
 interface TenantNavItem {
+  key: string;
   path: string;
   label: string;
   icon: string;
   exact?: boolean;
+  comingSoon?: boolean;
+}
+
+interface TenantNavGroup {
+  key: string;
+  label: string;
+  icon: string;
+  items: TenantNavItem[];
 }
 
 @Component({
   selector: 'app-tenant-dashboard-layout',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive, Toast],
+  imports: [CommonModule, RouterOutlet, RouterLink, Toast],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="tenant-app min-h-screen" [ngClass]="themeClass()" [style.--tenant-ui-scale-factor]="uiScaleFactor()">
@@ -44,18 +53,47 @@ interface TenantNavItem {
 
             <div class="tenant-sidebar-section-label mt-6 px-2">Workspace</div>
 
-            <nav class="mt-3 space-y-1.5">
-              <a *ngFor="let item of navItems"
-                 [routerLink]="item.path"
-                 routerLinkActive
-                 #rla="routerLinkActive"
-                 [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
-                 class="tenant-nav-item font-medium"
-                 [ngClass]="rla.isActive ? 'tenant-nav-item-active' : ''"
-                 (click)="closeSidebar()">
-                <span class="material-symbols-rounded text-[1.15rem]">{{ item.icon }}</span>
-                <span class="truncate">{{ item.label }}</span>
-              </a>
+            <nav class="mt-3 space-y-2">
+              <section *ngFor="let group of navGroups" class="tenant-nav-group">
+                <button
+                  type="button"
+                  class="tenant-nav-group-toggle"
+                  [ngClass]="isGroupActive(group) ? 'tenant-nav-group-toggle-active' : ''"
+                  (click)="toggleNavGroup(group.key)">
+                  <span class="flex items-center gap-2.5">
+                    <span class="material-symbols-rounded text-[1.05rem]">{{ group.icon }}</span>
+                    <span class="font-semibold">{{ group.label }}</span>
+                  </span>
+                  <span class="material-symbols-rounded text-base transition-transform duration-200"
+                        [ngClass]="groupExpanded(group.key) ? 'rotate-180' : ''">
+                    keyboard_arrow_down
+                  </span>
+                </button>
+
+                <div class="mt-1 space-y-1 overflow-hidden transition-[max-height,opacity] duration-200"
+                     [style.maxHeight]="groupExpanded(group.key) ? '24rem' : '0px'"
+                     [style.opacity]="groupExpanded(group.key) ? '1' : '0'">
+                  <ng-container *ngFor="let item of group.items">
+                    <button *ngIf="item.comingSoon"
+                            type="button"
+                            class="tenant-nav-item tenant-nav-item-coming-soon font-medium"
+                            disabled>
+                      <span class="material-symbols-rounded text-[1.15rem]">{{ item.icon }}</span>
+                      <span class="truncate">{{ item.label }}</span>
+                      <span class="ml-auto tenant-chip px-2 py-1 text-[10px] font-semibold">Soon</span>
+                    </button>
+
+                    <a *ngIf="!item.comingSoon"
+                       [routerLink]="item.path"
+                       class="tenant-nav-item font-medium"
+                       [ngClass]="isPathActive(item) ? 'tenant-nav-item-active' : ''"
+                       (click)="closeSidebar()">
+                      <span class="material-symbols-rounded text-[1.15rem]">{{ item.icon }}</span>
+                      <span class="truncate">{{ item.label }}</span>
+                    </a>
+                  </ng-container>
+                </div>
+              </section>
             </nav>
 
             <div class="mt-auto space-y-3">
@@ -70,8 +108,8 @@ interface TenantNavItem {
                   </div>
                 </div>
                 <p class="mt-2.5 text-sm tenant-muted">{{ verificationSummary() }}</p>
-                <a routerLink="/tenant-dashboard/verification" class="tenant-chip mt-3 w-full px-3.5 py-2 text-sm font-semibold">
-                  Open verification
+                <a routerLink="/tenant-dashboard/profile" class="tenant-chip mt-3 w-full px-3.5 py-2 text-sm font-semibold">
+                  Open profile
                 </a>
               </div>
 
@@ -145,16 +183,44 @@ export class TenantDashboardLayout {
   private readonly router = inject(Router);
   private readonly isBrowser = isPlatformBrowser(this.platformId);
 
-  readonly navItems: TenantNavItem[] = [
-    { path: '/tenant-dashboard', label: 'Dashboard', icon: 'space_dashboard', exact: true },
-    { path: '/tenant-dashboard/packages', label: 'Packages', icon: 'inventory_2' },
-    { path: '/tenant-dashboard/employees', label: 'Employees', icon: 'badge' },
-    { path: '/tenant-dashboard/staff', label: 'Guides', icon: 'groups' },
-    { path: '/tenant-dashboard/travelers', label: 'Travelers', icon: 'luggage' },
-    { path: '/tenant-dashboard/verification', label: 'Verification', icon: 'verified_user' },
-    { path: '/tenant-dashboard/profile', label: 'Profile', icon: 'person' },
-    { path: '/tenant-dashboard/settings', label: 'Settings', icon: 'tune' },
+  readonly navGroups: TenantNavGroup[] = [
+    {
+      key: 'crm',
+      label: 'CRM',
+      icon: 'monitoring',
+      items: [
+        { key: 'dashboard', path: '/tenant-dashboard', label: 'Dashboard', icon: 'space_dashboard', exact: true },
+        { key: 'comingSoon', path: '', label: 'Will Coming Soon', icon: 'schedule', comingSoon: true }
+      ]
+    },
+    {
+      key: 'directory',
+      label: 'Directory',
+      icon: 'folder_shared',
+      items: [
+        { key: 'packages', path: '/tenant-dashboard/packages', label: 'Packages', icon: 'inventory_2' },
+        { key: 'guiders', path: '/tenant-dashboard/staff', label: 'Guiders', icon: 'groups' },
+        { key: 'employees', path: '/tenant-dashboard/employees', label: 'Employees', icon: 'badge' },
+        { key: 'travelers', path: '/tenant-dashboard/travelers', label: 'Travelers', icon: 'luggage' },
+        { key: 'vendors', path: '/tenant-dashboard/vendors', label: 'Vendors', icon: 'storefront' },
+        { key: 'inventories', path: '/tenant-dashboard/inventories', label: 'Inventories', icon: 'warehouse' }
+      ]
+    },
+    {
+      key: 'system',
+      label: 'System',
+      icon: 'settings',
+      items: [
+        { key: 'profile', path: '/tenant-dashboard/profile', label: 'Profile', icon: 'person' },
+        { key: 'settings', path: '/tenant-dashboard/settings', label: 'Setting', icon: 'tune' }
+      ]
+    }
   ];
+  readonly navGroupState = signal<Record<string, boolean>>({
+    crm: true,
+    directory: true,
+    system: true
+  });
 
   readonly themeOptions = [
     { label: 'Sky', value: 'sky' as const, color: '#5a8cff' },
@@ -266,11 +332,33 @@ export class TenantDashboardLayout {
   }
 
   currentSection(): string {
-    const current = [...this.navItems]
+    const current = this.navGroups
+      .flatMap(group => group.items)
+      .filter(item => !item.comingSoon)
       .sort((a, b) => b.path.length - a.path.length)
       .find(item => this.router.url === item.path || this.router.url.startsWith(`${item.path}/`));
 
     return current?.label || 'Dashboard';
+  }
+
+  groupExpanded(groupKey: string): boolean {
+    return !!this.navGroupState()[groupKey];
+  }
+
+  toggleNavGroup(groupKey: string): void {
+    this.navGroupState.update(state => ({
+      ...state,
+      [groupKey]: !state[groupKey]
+    }));
+  }
+
+  isPathActive(item: TenantNavItem): boolean {
+    const exact = item.exact ?? false;
+    return exact ? this.router.url === item.path : this.router.url === item.path || this.router.url.startsWith(`${item.path}/`);
+  }
+
+  isGroupActive(group: TenantNavGroup): boolean {
+    return group.items.some(item => !item.comingSoon && this.isPathActive(item));
   }
 
   tenantSubtitle(): string {

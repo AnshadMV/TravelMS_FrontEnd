@@ -204,9 +204,9 @@ import {
               </div>
             </div>
 
-            <a routerLink="/tenant-dashboard/verification"
+            <a routerLink="/tenant-dashboard/profile"
                class="tenant-primary-button mt-5 w-full px-4 py-2.5 text-sm font-semibold">
-              Open verification center
+              Open profile
             </a>
           </article>
 

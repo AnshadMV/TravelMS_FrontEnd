@@ -311,6 +311,42 @@ app-root {
   box-shadow: 0 12px 28px rgba(15, 23, 42, 0.06);
 }
 
+.tenant-nav-group {
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: calc(var(--tenant-radius-md) + 2px);
+  background: rgba(255, 255, 255, 0.36);
+  padding: 0.25rem;
+}
+
+.tenant-nav-group-toggle {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: calc(var(--tenant-radius-md) + 1px);
+  border: 1px solid transparent;
+  padding: 0.65rem 0.7rem;
+  color: var(--tenant-muted);
+  transition: color 160ms ease, border-color 160ms ease, background-color 160ms ease;
+}
+
+.tenant-nav-group-toggle:hover {
+  border-color: var(--tenant-border);
+  color: var(--tenant-text);
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.tenant-nav-group-toggle-active {
+  color: var(--tenant-sidebar-active-text);
+  border-color: var(--tenant-sidebar-active);
+  background: var(--tenant-sidebar-active);
+}
+
+.tenant-nav-item-coming-soon {
+  cursor: not-allowed;
+  opacity: 0.75;
+}
+
 .tenant-icon-badge {
   display: inline-flex;
   align-items: center;

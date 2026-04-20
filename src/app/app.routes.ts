@@ -15,7 +15,8 @@ export const routes: Routes = [
             { path: 'employees', loadComponent: () => import('./features/tenant-dashboard/tenant-employees-page').then(m => m.TenantEmployeesPage) },
             { path: 'staff', loadComponent: () => import('./features/tenant-dashboard/tenant-staff-page').then(m => m.TenantStaffPage) },
             { path: 'travelers', loadComponent: () => import('./features/tenant-dashboard/tenant-travelers-page').then(m => m.TenantTravelersPage) },
-            { path: 'verification', loadComponent: () => import('./features/tenant-dashboard/tenant-verification-page').then(m => m.TenantVerificationPage) },
+            { path: 'vendors', loadComponent: () => import('./features/tenant-dashboard/tenant-vendors-page').then(m => m.TenantVendorsPage) },
+            { path: 'inventories', loadComponent: () => import('./features/tenant-dashboard/tenant-inventories-page').then(m => m.TenantInventoriesPage) },
             { path: 'settings', loadComponent: () => import('./features/tenant-dashboard/tenant-settings-page').then(m => m.TenantSettingsPage) },
             { path: 'profile', loadComponent: () => import('./features/tenant-dashboard/tenant-profile-page').then(m => m.TenantProfilePage) }
         ]

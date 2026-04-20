@@ -1,14 +1,18 @@
-import { Component, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
+import { Component, ChangeDetectionStrategy, ChangeDetectorRef, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Store } from '@ngrx/store';
 import { ApiService } from '../../core/services/api.service';
 import { ToastService } from '../../shared/services/toast.service';
+import { TenantDashboardActions } from '../../store/features/tenant-dashboard/actions';
 import { TenantProfile } from '../../store/features/tenant-dashboard/models';
-import { formatDate, formatRelativeDate, toInitials } from './tenant-dashboard.utils';
+import { selectOtpDelivery, selectTenantDashboardErrors, selectVerificationLoading } from '../../store/features/tenant-dashboard/selectors';
+import { formatDate, formatRelativeDate, maskEmail, toInitials } from './tenant-dashboard.utils';
 
 @Component({
   selector: 'app-tenant-profile-page',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, ReactiveFormsModule],
   template: `
     <section class="grid gap-6 xl:grid-cols-[minmax(0,1.08fr)_22rem]">
       <div class="space-y-6 p-4">
@@ -128,6 +132,49 @@ import { formatDate, formatRelativeDate, toInitials } from './tenant-dashboard.u
               <div class="mt-2 text-sm font-semibold tenant-title">{{ formatDate(tenantData.tenantVerification?.verifiedOn) }}</div>
             </div>
           </div>
+
+          <div *ngIf="!isAlreadyVerified()" class="mt-5 grid rounded-[0.8em] border border-[var(--tenant-border)]">
+            <div class="space-y-3 bg-white/80 p-4">
+              <div class="text-sm font-semibold tenant-title">For Verify</div>
+              <button type="button"
+                      (click)="sendOtp()"
+                      class="tenant-primary-button w-full px-4 py-2.5 text-sm font-semibold shadow-none transition-all duration-300"
+                      [class.ring-2]="sendOtpPulse()"
+                      [class.ring-[var(--tenant-accent-strong)]]="sendOtpPulse()"
+                      [disabled]="verificationLoading()">
+                {{ verificationLoading() ? 'Sending...' : 'Send OTP to tenant email' }}
+              </button>
+            </div>
+
+            <form [formGroup]="otpForm"
+                  class="space-y-3 bg-white/80 p-4"
+                  (ngSubmit)="verifyOtp()">
+              <div class="text-sm font-semibold tenant-title">Verify OTP</div>
+              <label class="tenant-form-field">
+                <span>One-time password</span>
+                <input class="tenant-input h-11 px-4 text-center tracking-[0.35em]"
+                       type="text"
+                       maxlength="6"
+                       formControlName="otp"
+                       placeholder="123456" />
+              </label>
+              <div *ngIf="otpDelivery()" class="rounded-[1rem] border border-[var(--tenant-border)] bg-white/75 px-3 py-2 text-xs tenant-muted">
+                OTP expires on {{ formatDate(otpDelivery()?.expiresOn, {
+                  month: 'short',
+                  day: 'numeric',
+                  year: 'numeric',
+                  hour: 'numeric',
+                  minute: '2-digit'
+                }) }}.
+              </div>
+              <div *ngIf="verificationError()" class="rounded-[1rem] border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+                {{ verificationError() }}
+              </div>
+              <button type="submit" class="tenant-primary-button w-full px-4 py-2.5 text-sm font-semibold" [disabled]="otpForm.invalid || verificationLoading()">
+                {{ verificationLoading() ? 'Verifying...' : 'Verify email OTP' }}
+              </button>
+            </form>
+          </div>
         </article>
       </aside>
 
@@ -147,10 +194,21 @@ import { formatDate, formatRelativeDate, toInitials } from './tenant-dashboard.u
 export class TenantProfilePage {
   private apiService = inject(ApiService);
   private toastService = inject(ToastService);
+  private readonly store = inject(Store);
+  private readonly fb = inject(FormBuilder);
   private readonly cdr = inject(ChangeDetectorRef);
   public tenantData: TenantProfile | null = null;
 
   isLoading = true;
+  readonly otpDelivery = this.store.selectSignal(selectOtpDelivery);
+  readonly verificationLoading = this.store.selectSignal(selectVerificationLoading);
+  readonly verificationErrors = this.store.selectSignal(selectTenantDashboardErrors);
+  readonly verificationError = computed(() => this.verificationErrors().verification);
+  readonly isAlreadyVerified = computed(() => Boolean(this.tenantData?.tenantVerification?.isVerified));
+  readonly sendOtpPulse = signal(false);
+  readonly otpForm = this.fb.group({
+    otp: ['', [Validators.required, Validators.minLength(6)]]
+  });
 
   constructor() {
     this.loadTenantProfile();
@@ -202,6 +260,38 @@ export class TenantProfilePage {
 
   permissionCount(): number {
     return (this.tenantData?.roles || []).reduce((total, role) => total + (role.permissions?.length || 0), 0);
+  }
+
+  private showVerificationToast(type: 'success' | 'error' | 'warning' | 'info', title: string, message: string): void {
+    this.toastService.show(type, title, message);
+  }
+
+  private pulseSendOtpButton(): void {
+    this.sendOtpPulse.set(true);
+    setTimeout(() => this.sendOtpPulse.set(false), 650);
+  }
+
+  sendOtp(): void {
+    this.store.dispatch(TenantDashboardActions.sendEmailOtp());
+  }
+
+  verifyOtp(): void {
+    if (!this.otpDelivery()) {
+      this.pulseSendOtpButton();
+      this.showVerificationToast('info', 'Verification', 'Send OTP first, then enter the code to verify.');
+      return;
+    }
+
+    if (this.otpForm.invalid) {
+      this.otpForm.markAllAsTouched();
+      this.pulseSendOtpButton();
+      this.showVerificationToast('warning', 'Verification', 'Enter a valid 6-digit OTP.');
+      return;
+    }
+
+    this.store.dispatch(TenantDashboardActions.verifyEmailOtp({
+      otp: (this.otpForm.getRawValue().otp || '').trim()
+    }));
   }
 
   protected readonly formatDate = formatDate;
